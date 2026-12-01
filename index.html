@@ -1244,7 +1244,7 @@ const RECIPES = [
   {cat: '설치', id: 'kiln', name: '옹기 가마', need: {brick: 14, clay: 10, stone: 6}, desc: '화덕 영물: 점토 → 옹기', tier: 5},
   {cat: '설치', id: 'brewer', name: '술도가', need: {clay: 12, wood: 10, rice: 6}, desc: '농사 영물: 쌀 → 막걸리', tier: 5},
   {cat: '설치', id: 'saltpan', name: '염전 틀', need: {plank: 8, stone: 10}, desc: '관개 영물: 소금 생산', tier: 5},
-  {cat: '설치', id: 'anvil', name: '대장간 모루', need: {iron: 12, cutstone: 6, plank: 4}, desc: '채굴 영물: 쇠 → 강철', tier: 6},
+  {cat: '설치', id: 'anvil', name: '대장간 모루', need: {iron: 12, cutstone: 6, plank: 4}, desc: '채굴 영물: 철 주괴 → 강철', tier: 6},
   {cat: '설치', id: 'yakbang', name: '약방', need: {plank: 8, cloth: 4, mushroom: 6}, desc: '채집 영물: 버섯·산딸기 → 탕약', tier: 6},
   {cat: '수호', id: 'fountain', name: '용궁 분수', need: {"stone": 8, "yeouiju": 1, "orb": 1}, desc: '동료 작업 +10% · 조명'},
 ];
@@ -1313,13 +1313,13 @@ const ITEMS = {
   cloth: {name: '삼베', type: 'mat', desc: '베틀에서 섬유로 짠 천. 높은 작업대와 옷감 재료.'}, plank: {name: '판자', type: 'mat', desc: '톱질 모탕에서 켠 반듯한 판자. 높은 등급 건축 재료.'},
   cutstone: {name: '다듬은 돌', type: 'mat', desc: '석수 작업대에서 다듬은 네모 돌. 높은 등급 건축 재료.'}, onggi: {name: '옹기', type: 'mat', desc: '옹기 가마에서 구운 항아리. 비싸게 팔리고 최고 작업대 재료.'},
   makgeolli: {name: '막걸리', type: 'food', hp: 15, st: 45, desc: '술도가에서 빚은 막걸리. 스태미나 +45. 장터에서 잘 팔려요.'}, salt: {name: '소금', type: 'mat', desc: '염전에서 거둔 굵은 소금. 장터에서 잘 팔려요.'},
-  steel: {name: '강철', type: 'mat', desc: '대장간 모루에서 쇠를 두드려 만든 강철. 최고 작업대 재료.'}, yak: {name: '탕약', type: 'food', hp: 80, st: 60, desc: '약방에서 달인 탕약. 체력 +80, 스태미나 +60.'},
+  steel: {name: '강철', type: 'mat', desc: '대장간 모루에서 철 주괴를 두드려 만든 강철. 최고 작업대 재료.'}, yak: {name: '탕약', type: 'food', hp: 80, st: 60, desc: '약방에서 달인 탕약. 체력 +80, 스태미나 +60.'},
   loom: {name: '베틀', type: 'place', desc: '채집 영물이 섬유 4개로 삼베 1필을 짜요.'}, sawpit: {name: '톱질 모탕', type: 'place', desc: '벌목 영물이 나무 4개로 판자 2개를 켜요.'},
   lumber: {name: '벌목장', type: 'place', desc: '나무가 계속 자라는 벌목장. 벌목 영물이 와서 베어 가요 (30초마다 다시 자라요).'},
   quarry: {name: '채석장', type: 'place', desc: '돌이 계속 쌓이는 채석장. 채굴 영물이 와서 캐 가요 (30초마다 다시 쌓여요).'},
   stonecut: {name: '석수 작업대', type: 'place', desc: '채굴 영물이 돌 4개로 다듬은 돌 2개를 만들어요.'}, kiln: {name: '옹기 가마', type: 'place', desc: '화덕 영물이 점토 4개와 나무 2개로 옹기 1개를 구워요.'},
   brewer: {name: '술도가', type: 'place', desc: '농사 영물이 쌀 3개로 막걸리 1병을 빚어요.'}, saltpan: {name: '염전 틀', type: 'place', desc: '관개 영물이 바닷물을 대면 소금 2개가 나와요. 재료가 필요 없어요.'},
-  anvil: {name: '대장간 모루', type: 'place', desc: '채굴 영물이 쇠 3개와 나무 1개로 강철 1개를 두드려요.'}, yakbang: {name: '약방', type: 'place', desc: '채집 영물이 버섯 2개와 산딸기 3개로 탕약 1첩을 달여요.'},
+  anvil: {name: '대장간 모루', type: 'place', desc: '채굴 영물이 철 주괴 3개와 나무 1개로 강철 1개를 두드려요.'}, yakbang: {name: '약방', type: 'place', desc: '채집 영물이 버섯 2개와 산딸기 3개로 탕약 1첩을 달여요.'},
   sword: {name: '나무 검', type: 'tool', desc: '적이 사거리에 들어오면 자동으로 휘둘러요. 단축칸에서 고른 무기로 싸워요.'},
   arrows: {name: '화살', type: 'mat', desc: '각궁에 쓰는 화살. 한 번 쏠 때 1개, 화살비는 3개를 써요.'},
   silversword: {name: '은장검', type: 'tool', desc: '은으로 벼린 검 · 공격력 2.3배.'},
@@ -1711,7 +1711,7 @@ const NPC = {
         {t: 'kill', sp: 'yeou', n: 3, txt: '서책을 노리는 여우 셋 혼내 주기', r: {coin: 60, bp: 1, xp: 90}},
         {t: 'give', it: 'fiber', n: 15, txt: '책을 엮을 섬유 15개', r: {coin: 80, bp: 2, xp: 120, it: {jokja: 1}}}]},
   mudang: {name: '무당 할멈', rg: 'marsh', spr: 'npc_mudang', hi: '늪엔 원한 맺힌 것들이 많지… 굿 한 판 거들어 주겠나?', bye: '이제 늪도 한결 편안하구나.',
-    q: [{t: 'give', it: 'lotus', n: 3, txt: '굿상에 올릴 연꽃 3송이', r: {coin: 50, xp: 70}},
+    q: [{t: 'give', it: 'lotus', n: 3, txt: '굿상에 올릴 연잎 3장', r: {coin: 50, xp: 70}},
         {t: 'kill', sp: 'dalgyal', n: 2, txt: '밤에 떠도는 달걀귀신 둘 달래기', r: {coin: 80, bp: 1, xp: 110}},
         {t: 'cap', sp: 'saja', n: 1, txt: '무덤가 저승이와 인연 맺기', r: {coin: 120, bp: 2, xp: 160, it: {jcharm: 1}}}]},
   haenyeo: {name: '해녀 순이', rg: 'beach', spr: 'npc_haenyeo', hi: '숨비소리 들었수꽈? 바다 일 좀 도와줍서.', bye: '고맙수다! 바다가 주는 만큼만 가져가요.',
@@ -1719,7 +1719,7 @@ const NPC = {
         {t: 'cap', sp: 'kkotge', n: 2, txt: '꽃게 두 마리 데려오기', r: {coin: 60, bp: 1, xp: 90}},
         {t: 'give', it: 'coral', n: 2, txt: '용왕님께 바칠 산호 2개', r: {coin: 100, bp: 2, xp: 140, it: {pearl: 2}}}]},
   hunter: {name: '포수 박씨', rg: 'snow', spr: 'npc_hunter', hi: '눈 고개는 만만치 않지. 사냥 좀 해 봤나?', bye: '이젠 자네가 고개의 주인이로세.',
-    q: [{t: 'give', it: 'rabfur', n: 3, txt: '겨울옷 지을 토끼털 3개', r: {coin: 50, xp: 70}},
+    q: [{t: 'give', it: 'rabfur', n: 3, txt: '겨울옷 지을 털가죽 3개', r: {coin: 50, xp: 70}},
         {t: 'kill', sp: 'tokki', n: 5, txt: '덫을 망치는 눈토끼 다섯 쫓기', r: {coin: 70, bp: 1, xp: 100}},
         {t: 'kill', sp: 'haetae', n: 1, txt: '사나운 해태 한 마리 제압', r: {coin: 140, bp: 2, xp: 200, it: {mane: 2}}}]},
   monk: {name: '도원 스님', rg: 'maple', spr: 'npc_monk', hi: '나무아미타불… 단풍이 고운 만큼 산도 깊다오.', bye: '인연이 닿으면 또 뵙겠지요.',
@@ -1735,28 +1735,28 @@ Object.assign(NPC, {
   heungbu: {name: '흥부', rg: 'home', place: '전래동화 마을', spr: 'npc_heungbu', hi: '다친 제비 다리를 고쳐 줬더니 박씨를 물어 왔지 뭐요!', bye: '박 타는 소리 들리면 꼭 놀러 오시오!',
     q: [{t: 'give', it: 'fiber', n: 5, txt: '다친 제비 다리 묶을 섬유 5개', r: {coin: 40, xp: 60}},
         {t: 'give', it: 'berry', n: 8, txt: '배고픈 아이들 먹일 산딸기 8개', r: {coin: 50, bp: 1, xp: 80}},
-        {t: 'give', it: 'iron', n: 4, txt: '박을 탈 톱 만들 쇠 4개', r: {coin: 200, bp: 2, xp: 150, it: {gold: 3}}}]},
+        {t: 'give', it: 'iron', n: 4, txt: '박을 탈 톱 만들 철 주괴 4개', r: {coin: 200, bp: 2, xp: 150, it: {gold: 3}}}]},
   kongjwi: {name: '콩쥐', rg: 'home', place: '전래동화 마을', spr: 'npc_kongjwi', hi: '밑 빠진 독에 물을 다 채워야 잔치에 갈 수 있대요…', bye: '덕분에 꽃신 신고 잔치에 갔어요!',
     q: [{t: 'cap', sp: 'dukk', n: 1, txt: '독 구멍을 막아 줄 두꺼비와 인연 맺기', r: {coin: 50, xp: 70}},
         {t: 'give', it: 'clay', n: 8, txt: '깨진 독 고칠 점토 8개', r: {coin: 60, bp: 1, xp: 90}},
         {t: 'give', it: 'fiber', n: 12, txt: '베 짜기 도울 섬유 12개', r: {coin: 100, bp: 2, xp: 130, it: {pearl: 1}}}]},
   woodcut: {name: '나무꾼', rg: 'home', place: '전래동화 마을', spr: 'npc_woodcut', hi: '선녀님 날개옷을 숨긴 게 내내 마음에 걸려요. 돌려드리고 싶은데…', bye: '선녀님이 하늘로 웃으며 돌아가셨어요.',
-    q: [{t: 'give', it: 'wood', n: 30, txt: '산신께 바칠 장작 30개', r: {coin: 50, xp: 80}},
+    q: [{t: 'give', it: 'wood', n: 30, txt: '산신께 바칠 장작용 나무 30개', r: {coin: 50, xp: 80}},
         {t: 'cap', sp: 'bandi', n: 1, txt: '선녀 내려오는 밤길 밝힐 반디와 인연 맺기', r: {coin: 80, bp: 1, xp: 110}},
         {t: 'give', it: 'starbead', n: 1, txt: '날개옷 고칠 별빛 구슬 1개', r: {coin: 150, bp: 3, xp: 180, it: {glowdust: 5}}}]},
   hokburi: {name: '혹부리 영감', rg: 'home', place: '전래동화 마을', spr: 'npc_hokburi', hi: '내 노랫소리에 반한 도깨비들이 혹을 떼 가 줬다네! 허허.', bye: '도깨비들이랑 이제 사이좋게 지낸다네.',
     q: [{t: 'kill', sp: 'dure', n: 5, txt: '심술 난 깨비 다섯 혼내 주기', r: {coin: 60, xp: 90}},
-        {t: 'give', it: 'jeon', n: 3, txt: '도깨비 잔치에 낼 전 3개', r: {coin: 80, bp: 1, xp: 110}},
+        {t: 'give', it: 'jeon', n: 3, txt: '도깨비 잔치에 낼 감자전 3개', r: {coin: 80, bp: 1, xp: 110}},
         {t: 'cap', sp: 'dure', n: 1, txt: '깨비 한 마리와 친구 되기', r: {coin: 120, bp: 2, xp: 150, it: {gold: 2}}}]},
   sansin: {name: '산신령', rg: 'home', place: '전래동화 마을', spr: 'npc_sansin', hi: '이 도끼가 네 도끼냐? …정직한 이에게는 복이 있느니라.', bye: '정직한 마음, 잊지 말거라.',
-    q: [{t: 'give', it: 'iron', n: 6, txt: '연못에 빠진 쇠도끼 대신할 쇠 6개', r: {coin: 70, xp: 100}},
+    q: [{t: 'give', it: 'iron', n: 6, txt: '연못에 빠진 쇠도끼 대신할 철 주괴 6개', r: {coin: 70, xp: 100}},
         {t: 'kill', sp: 'dalgyal', n: 2, txt: '산을 어지럽히는 달걀귀신 둘 물리치기', r: {coin: 100, bp: 1, xp: 140}},
-        {t: 'give', it: 'gold', n: 1, txt: '정직 시험 — 금 1개 바치기', r: {coin: 300, bp: 3, xp: 220, it: {gold: 4}}}]},
+        {t: 'give', it: 'gold', n: 1, txt: '정직 시험 — 금 주괴 1개 바치기', r: {coin: 300, bp: 3, xp: 220, it: {gold: 4}}}]},
 });
 Object.assign(NPC, {
   janggun: {name: '산성 장수', rg: 'sanseong', spr: 'npc_janggun', hi: '이 산성은 오랑캐도 넘지 못했지. 허나 요즘은 짐승들이 성가시구나.', bye: '그대 같은 용사라면 성문을 맡겨도 되겠구나!',
     q: [{t: 'kill', sp: 'metdwaeji', n: 3, txt: '성벽을 들이받는 멧돼지 셋 물리치기', r: {coin: 80, xp: 120}},
-        {t: 'give', it: 'iron', n: 10, txt: '무너진 성문 보수할 쇠 10개', r: {coin: 100, bp: 1, xp: 150}},
+        {t: 'give', it: 'iron', n: 10, txt: '무너진 성문 보수할 철 주괴 10개', r: {coin: 100, bp: 1, xp: 150}},
         {t: 'kill', sp: 'sak', n: 3, txt: '밤마다 보초를 노리는 삵 셋 잡기', r: {coin: 180, bp: 2, xp: 220, it: {eagletalon: 1, silver: 3}}}]},
   eobu: {name: '어부 할아버지', rg: 'gaet', spr: 'npc_eobu', hi: '물때가 빠지면 갯벌이 다 밥상이여. 허리가 아파서 원…', bye: '덕분에 올해 그물이 묵직허구먼!',
     q: [{t: 'give', it: 'mud', n: 6, txt: '그물추 빚을 갯벌 진흙 6개', r: {coin: 60, xp: 90}},
@@ -1765,7 +1765,7 @@ Object.assign(NPC, {
   seomsoni: {name: '섬 아가씨 동순이', rg: 'dado', spr: 'npc_seomsoni', hi: '바다 건너 손님은 오랜만이에요! 동백꽃 보러 오셨어요?', bye: '동백꽃 필 때 또 오세요!',
     q: [{t: 'give', it: 'camellia', n: 5, txt: '동백기름 짤 동백꽃 5송이', r: {coin: 80, xp: 120}},
         {t: 'cap', sp: 'heugyeomso', n: 1, txt: '섬 흑염소 한 마리 데려오기', r: {coin: 110, bp: 1, xp: 160}},
-        {t: 'give', it: 'mermaidscale', n: 2, txt: '신지께 비늘 2개 — 바다에 무사 기원', r: {coin: 220, bp: 3, xp: 260, it: {camelliaoil: 2}}}]},
+        {t: 'give', it: 'mermaidscale', n: 2, txt: '신지께 인어 비늘 2개 — 바다에 무사 기원', r: {coin: 220, bp: 3, xp: 260, it: {camelliaoil: 2}}}]},
 });
 for (const k in NPC) for (const q of NPC[k].q || []) { if (q.st && MERGE[q.st]) q.st = MERGE[q.st]; if (q.it) q.it = MERGE[q.it] || q.it; if (q.r && q.r.it) q.r.it = remapO(q.r.it); }
 const VNPC = {sanseong: 'janggun', gaet: 'eobu', dado: 'seomsoni', home: 'chief', bamboo: 'seonbi', marsh: 'mudang', beach: 'haenyeo', snow: 'hunter', maple: 'monk', oreum: 'halmang'};
@@ -1778,6 +1778,7 @@ function npcProg(k) { const S = npcSt(k), q = NPC[k].q[S.i]; if (!q) return [0, 
 const npcState = k => { const S = npcSt(k), q = NPC[k].q[S.i]; if (!q) return 'done'; if (!S.on) return 'offer'; const [a, b] = npcProg(k); return a >= b ? 'ready' : 'doing'; };
 let npcOpen = null;
 function openNpc(k) { sfx('talk'); npcOpen = k; renderNpc(); $('#npcUI').classList.add('on'); }
+for (const k in NPC) for (const q of NPC[k].q) if (q.t === 'give' && ITEMS[q.it] && !q.txt.includes(ITEMS[q.it].name)) q.txt += ` (${ITEMS[q.it].name})`;
 function renderNpc() {
   const k = npcOpen; if (!k) return; const N = NPC[k], S = npcSt(k), q = N.q[S.i], st = npcState(k);
   const rw = r => [r.coin ? '엽전 ' + r.coin : '', r.xp ? '경험치 ' + r.xp : '', r.bp ? '건축 포인트 ' + r.bp : '', ...Object.entries(r.it || {}).map(([i, n]) => NAMES[i] + ' ' + n)].filter(Boolean).join(' · ');
