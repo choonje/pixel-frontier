@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
 <script>(function(){try{var q=location.search,m=/[?&]m=1/.test(q)||(!/[?&]m=0/.test(q)&&matchMedia("(pointer: coarse)").matches&&Math.min(screen.width,screen.height)<900);if(m)document.documentElement.classList.add("mob");}catch(e){}})();</script>
 <title>픽셀 개척지</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -354,7 +354,7 @@ button.s:disabled{opacity:.4}
 #teamBar .tm.shiny img{animation:rb 2s linear infinite}#teamBar .tmK{font-size:10px;color:#fff;text-shadow:1px 1px 0 #000;margin-left:2px}
 .outTag{background:#5cc85a;color:#fff;font-size:10px;padding:0 4px;margin-left:4px}
 .noWk{color:#d86a3a}
-html.mob,html.mob body{height:100%;overflow:hidden;overscroll-behavior:none;background:#000!important}
+html.mob,html.mob body{height:100%;overflow:hidden;overscroll-behavior:none;background:#000!important}html.mob body{position:fixed;top:0;left:0;right:0;bottom:0;margin:0;width:100%;height:100%}
 html.mob body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html.mob .top,html.mob .panel{display:none!important}
 html.mob .wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
@@ -4846,7 +4846,8 @@ function renderRoom() {
 const dark = document.createElement('canvas'); dark.width = VW; dark.height = VH;
 const IS_MOB = document.documentElement.classList.contains('mob');
 function fitView() { let nv = 320; if (IS_MOB) { const w = innerWidth, h = innerHeight; if (w > h) nv = Math.max(284, Math.min(400, Math.round(VH * w / h / 2) * 2)); } if (nv === VW && cv.width === VW * S) return; VW = nv; cv.width = VW * S; cv.height = VH * S; dark.width = VW; ROX = (VW - 224) / 2 | 0; ctx.imageSmoothingEnabled = false; }
-fitView(); addEventListener('resize', () => setTimeout(fitView, 60)); addEventListener('orientationchange', () => setTimeout(fitView, 250));
+const unShift = () => { if (!IS_MOB) return; try { window.scrollTo(0, 0); const se = document.scrollingElement || document.documentElement; se.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {} };
+fitView(); unShift(); addEventListener('resize', () => setTimeout(() => { fitView(); unShift(); }, 60)); addEventListener('orientationchange', () => { setTimeout(() => { fitView(); unShift(); }, 250); setTimeout(unShift, 700); }); addEventListener('load', () => setTimeout(unShift, 100)); addEventListener('pageshow', () => setTimeout(unShift, 100)); if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(unShift, 50)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { fitView(); unShift(); }, 150); });
 if (IS_MOB) { let fsTried = false; document.addEventListener('pointerdown', () => { if (fsTried) return; fsTried = true; try { const d = document.documentElement, r = d.requestFullscreen || d.webkitRequestFullscreen; if (r) { const pr = r.call(d, {navigationUI: 'hide'}); if (pr && pr.then) pr.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} setTimeout(fitView, 300); }).catch(() => {}); } } catch (e) {} }, true); }
 const dctx = dark.getContext('2d');
 function nightAlpha() { const p = W.clock % 1; if (p < 0.6) return 0; if (p < 0.7) return (p - 0.6) / 0.1 * 0.6; if (p < 0.94) return 0.6; return (1 - p) / 0.06 * 0.6; }
