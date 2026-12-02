@@ -3176,10 +3176,10 @@ function update(dt) {
   if (P.raid && isNight() && dayN() >= 1 && !fest() && W.raidDay !== dayN() && W.clock % 1 > 0.7) startRaid();
   if (!isNight() && W.wild.some(c => c.raid)) { const left = W.wild.filter(c => c.raid); left.forEach(c => burst(c.x, c.y - 8, 6, ['#7ef0ff', '#ffffff'], 40, 20)); W.wild = W.wild.filter(c => !c.raid); log('날이 밝자 도깨비불 ' + left.length + '마리가 흩어졌어요'); }
   if (!isNight()) for (const q of W.st.values()) if (q.hp !== undefined && q.hp < (SHP[q.type] || 60)) q.hp = Math.min(SHP[q.type] || 60, q.hp + dt * 2);
-  const want = (isNight() ? 72 : 60) + Object.keys(BOSS).filter(k => !W.bossDown[k]).length + W.wild.filter(c => c.raid).length;
+  const want = (isNight() ? 90 : 76) + Object.keys(BOSS).filter(k => !W.bossDown[k]).length + W.wild.filter(c => c.raid).length;
   if (W.wild.filter(c => SP[c.sp].water).length < 14 && R() < dt * 0.4) spawnWater();
-  if (W.wild.length < want && R() < dt * 0.5) spawnWild(undefined, R() < 0.4);
-  if (W.wild.length < want + 24 && R() < dt * 0.35) { const pl = W.player, R2 = (26 * TILE) ** 2; let k = 0; for (const c of W.wild) { const dx = c.x - pl.x, dy = c.y - pl.y; if (dx * dx + dy * dy < R2) k++; } if (k < 5) spawnWild(undefined, true); }
+  if (W.wild.length < want && R() < dt * 0.65) spawnWild(undefined, R() < 0.45);
+  if (W.wild.length < want + 30 && R() < dt * 0.5) { const pl = W.player, R2 = (26 * TILE) ** 2; let k = 0; for (const c of W.wild) { const dx = c.x - pl.x, dy = c.y - pl.y; if (dx * dx + dy * dy < R2) k++; } if (k < 7) spawnWild(undefined, true); }
 
   // 길든 영물
   for (const m of W.tame) if (isActive(m) && !m.riding) updateTame(m, dt);
