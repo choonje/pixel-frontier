@@ -695,11 +695,12 @@ function creXP(m, n) {
 const BOND_T = [[30, '단짝', '공격 +5%'], [60, '의형제', '작업·공격 +10%'], [90, '혼연일체', '작업·공격 +20%']];
 const bondTier = m => BOND_T.filter(t => (m.bond || 0) >= t[0]).length, bondMul = m => [1, 1.05, 1.1, 1.2][bondTier(m)];
 function bondCheck(m) { const t = bondTier(m); if (m.bondT === undefined) { m.bondT = t; return; } if (t > (m.bondT || 0)) { m.bondT = t; const T = BOND_T[t - 1]; banner((m.nick || SP[m.sp].name) + ' — ' + T[1] + '!', '친밀도 ' + T[0] + ' · ' + T[2]); sfx('quest'); burst(m.x, m.y - 12, 20, ['#ff9ce0', '#ffffff', '#fff070'], 80, 40); } }
+const COOKED = () => feedAmt.S || (feedAmt.S = new Set(COOK.map(r => r.id))); function feedAmt(k, fav) { return COOKED().has(k) ? 100 : k === fav ? 30 : 15; }
 function feedCre(m) {
-  const p = W.player, fav = FAV[m.sp], k = (p.inv[fav] || 0) > 0 ? fav : FOODS.find(f => (p.inv[f] || 0) > 0);
+  const p = W.player, fav = FAV[m.sp], ck = FOODS.filter(f => COOKED().has(f) && (p.inv[f] || 0) > 0), k = (p.inv[fav] || 0) > 0 && COOKED().has(fav) ? fav : ck.length ? ck[ck.length - 1] : (p.inv[fav] || 0) > 0 ? fav : FOODS.find(f => (p.inv[f] || 0) > 0);
   if (!k) { log('먹일 음식이 없어요'); return; }
   p.inv[k]--; const love = k === fav; m.bond = Math.min(100, (m.bond || 0) + (love ? 10 : 2)); bondCheck(m); emote(m, love ? '정말 맛있어요!' : '고마워요~');
-  m.hunger = 100; m.mood = Math.min(100, (m.mood || 0) + (love ? 70 : 35)); creXP(m, love ? 10 : 4);
+  const fa = feedAmt(k, fav); m.hunger = Math.min(100, m.hunger + fa); m.mood = Math.min(100, (m.mood || 0) + (love ? 70 : 35) * (fa >= 100 ? 1 : 0.5)); creXP(m, love ? 10 : 4); if (fa < 100) float(m.x, m.y - 34, '배고픔 +' + fa + ' (요리는 가득)', '#cccccc');
   float(m.x, m.y - 24, love ? '좋아해요!' : '냠냠', love ? '#ff9ce0' : '#ffd08a'); burst(m.x, m.y - 12, love ? 10 : 4, ['#ff9ce0', '#ffffff'], 40, 40);
   log(SP[m.sp].name + '에게 ' + NAMES[k] + (love ? ' — 제일 좋아하는 음식이에요!' : '을(를) 줬어요'));
 }
@@ -1093,7 +1094,7 @@ function startAction(t) {
   else if (t.kind === 'proc') { const q = t.o, Dq = PROC[q.type];
     if ((q.pout || 0) > 0) { p.inv[Dq.out] = (p.inv[Dq.out] || 0) + q.pout; float(q.x, q.y - 20, NAMES[Dq.out] + ' +' + q.pout, '#a6e07e'); q.pout = 0; sfx('pick'); }
     else if ((q.pq || 0) >= PQ_MAX) log(Dq.name + ' — 작업이 꽉 찼어요 (' + q.pq + '/' + PQ_MAX + ')');
-    else if (Object.entries(Dq.in).every(([k, v]) => P.inf || (p.inv[k] || 0) >= v)) { if (!P.inf) for (const [k, v] of Object.entries(Dq.in)) p.inv[k] -= v; q.pq = (q.pq || 0) + 1; sfx('place'); float(q.x, q.y - 20, '재료 넣음', '#ffd08a'); log(Dq.name + ': ' + Object.entries(Dq.in).map(([k, v]) => NAMES[k] + ' ' + v).join(', ') + ' → ' + NAMES[Dq.out] + ' ' + Dq.n + ' · ' + Dq.job + ' 영물을 배치하면 알아서 해요'); }
+    else if (Object.entries(Dq.in).every(([k, v]) => P.inf || haveN(k) >= v)) { if (!P.inf) for (const [k, v] of Object.entries(Dq.in)) takeN(k, v); q.pq = (q.pq || 0) + 1; sfx('place'); float(q.x, q.y - 20, '재료 넣음', '#ffd08a'); log(Dq.name + ': ' + Object.entries(Dq.in).map(([k, v]) => NAMES[k] + ' ' + v).join(', ') + ' → ' + NAMES[Dq.out] + ' ' + Dq.n + ' · ' + Dq.job + ' 영물을 배치하면 알아서 해요'); }
     else log(Dq.name + '에 넣을 재료가 모자라요 — ' + Object.entries(Dq.in).map(([k, v]) => NAMES[k] + ' ' + v).join(', ')); }
 
   else if (t.kind === 'fruit') {
@@ -2146,9 +2147,13 @@ function hearthWork(m, H, sp, walk) {
 }
 function seedBox(cp) { const S = campStore(cp); if (SEED_ORDER.some(k => S[k] > 0)) return S; for (const q of stOf('chest')) if (Math.hypot(q.x - cp.x, q.y - cp.y) < CAMP_R && SEED_ORDER.some(k => q.items[k] > 0)) return q.items; return null; }
 function foodSrc(m) { const cp = campOf(m); let best = null, bd = CAMP_R; for (const q of stOf('duiju')) if (Object.entries(q.items || {}).some(([k, v]) => v > 0 && isFood(k))) { const d = Math.hypot(q.x - cp.x, q.y - cp.y); if (d < bd) { bd = d; best = q; } } if (best) return best; const S = campStore(cp); return FOODS.some(k => S[k] > 0) ? cp : null; }
-const costOK = c => Object.entries(c).every(([k, v]) => P.inf || (W.player.inv[k] || 0) >= v);
-const costPay = c => { if (!P.inf) for (const [k, v] of Object.entries(c)) W.player.inv[k] -= v; };
-const costHTML = c => Object.entries(c).map(([k, v]) => { const h = W.player.inv[k] || 0, ok = h >= v || P.inf; return `<span class="cst${ok ? ' ok' : ' no'}">${iconImg(k, 'fic')}${NAMES[k]} <b>${P.inf ? '∞' : h}</b>/${v}</span>`; }).join(' ');
+const storeList = () => [...stOf('chest').map(q => q.items || (q.items = {})), ...W.camps.map(campStore)];
+const storeN = k => storeList().reduce((a, S) => a + (S[k] || 0), 0);
+const haveN = k => (W.player.inv[k] || 0) + storeN(k);
+function takeN(k, v) { if (P.inf) return; const p = W.player, a = Math.min(v, p.inv[k] || 0); p.inv[k] = (p.inv[k] || 0) - a; v -= a; if (v > 0) for (const S of storeList()) { const b = Math.min(v, S[k] || 0); if (b > 0) { S[k] -= b; v -= b; if (v <= 0) break; } } if (typeof chestOpen !== 'undefined' && chestOpen && typeof renderChest === 'function') renderChest(); }
+const costOK = c => Object.entries(c).every(([k, v]) => P.inf || haveN(k) >= v);
+const costPay = c => { if (!P.inf) for (const [k, v] of Object.entries(c)) takeN(k, v); };
+const costHTML = c => Object.entries(c).map(([k, v]) => { const h = haveN(k), ok = h >= v || P.inf; return `<span class="cst${ok ? ' ok' : ' no'}">${iconImg(k, 'fic')}${NAMES[k]} <b>${P.inf ? '∞' : h}</b>/${v}</span>`; }).join(' ');
 const ORE = {silver: {name: '은광석', item: 'silver_ore', mul: 1.9, n: 2, tier: 2}, jade: {name: '옥 원석', item: 'jade', mul: 2.3, n: 1, tier: 2}, obsidian: {name: '흑요석', item: 'obsidian', mul: 2.6, n: 1, tier: 2}, copper: {name: '구리 광석', item: 'copper_ore', mul: 1.4, n: 2, tier: 1}, iron: {name: '철광석', item: 'iron_ore', mul: 1.6, n: 2, tier: 1}, gold: {name: '금광석', item: 'gold_ore', mul: 2, n: 1, tier: 2}, crystal: {name: '수정', item: 'crystal', mul: 2.2, n: 1, tier: 2}};
 const resItem = r => r.kind === 'clay' ? 'clay' : r.kind === 'tree' ? 'wood' : r.kind === 'rock' ? 'stone' : ORE[r.ot || 'iron'].item;
 const needHits = r => r.kind === 'clay' ? Math.max(2, Math.round(P.hits * 0.7)) : r.kind === 'ore' ? Math.round(P.hits * ORE[r.ot || 'iron'].mul) : r.kind === 'tree' ? Math.max(1, Math.round(P.hits * ttOf(r).mul)) : r.kind === 'rock' ? Math.round(P.hits * 1.2) : Math.round(P.hits * 1.6);
@@ -2207,7 +2212,7 @@ function renderCraft() {
   if (!isB) craftTab = 'make';
   { const Q = cQ(curBench); if (Q.length) html += `<div class="cQ">${Q.map((j, i) => { const r = RECIPES.find(x => x.id === j.id); return `<span class="cQi">${iconImg(r.icon || r.id, '')}<i style="width:${i ? 0 : Math.round(100 * Math.min(1, j.t / j.T))}%"></i></span>`; }).join('')}<small>${Math.max(0, Math.ceil((Q[0].T - Q[0].t) / (1 + helpPow(curBench))))}초</small></div>`; }
   const rs = RECIPES.filter(r => (rKnown(r) || rLv(r) <= p.lv) && stnOf(r) === ST && (!isB || (craftTab === 'build') === isBuild(r))).sort((a, b) => rTier(a) - rTier(b) || rLv(a) - rLv(b));
-  const st = r => { if (!rKnown(r)) return ['learn', rCost(r) + 'P']; const t = rTier(r); if (t > bl) return ['lock', (STN[stType(curBench)] ? STN[stType(curBench)].name.slice(0, 2) : '작업대') + ' Lv' + t]; if (r.once && (p.tools[r.once] || 0) >= (r.lvl || 1)) return ['own', '보유']; return Object.entries(r.need).every(([k, v]) => P.inf || (p.inv[k] || 0) >= v) ? ['ok', '만들기'] : ['no', '재료 부족']; };
+  const st = r => { if (!rKnown(r)) return ['learn', rCost(r) + 'P']; const t = rTier(r); if (t > bl) return ['lock', (STN[stType(curBench)] ? STN[stType(curBench)].name.slice(0, 2) : '작업대') + ' Lv' + t]; if (r.once && (p.tools[r.once] || 0) >= (r.lvl || 1)) return ['own', '보유']; return Object.entries(r.need).every(([k, v]) => P.inf || haveN(k) >= v) ? ['ok', '만들기'] : ['no', '재료 부족']; };
   const HL = homeLv(), HN = HOME_LV[HL + 1];
   const list = (craftTab === 'build' ? ['__home'] : []).concat(rs.map(r => r.id));
   if (!craftPick || !list.includes(craftPick)) craftPick = list[0] || null;
@@ -2272,7 +2277,7 @@ $('#recipes').addEventListener('pointerdown', e => {
   const id = e.target.dataset && e.target.dataset.r; if (!id || e.target.disabled) return;
   const r = RECIPES.find(x => x.id === id), p = W.player;
   const Q = cQ(curBench || BENCH); if (Q.length >= 4) { log('한 번에 4개까지 맡길 수 있어요'); return; } if (r.once && (Q.some(j => j.id === id) || cOut(curBench || BENCH).includes(id))) { log('이미 만들고 있어요'); return; }
-  for (const [k, v] of Object.entries(r.need)) p.inv[k] -= v; W.ev.crafted = (W.ev.crafted || 0) + 1;
+  if (!Object.entries(r.need).every(([k, v]) => P.inf || haveN(k) >= v)) { log('재료가 부족해요'); return; } for (const [k, v] of Object.entries(r.need)) takeN(k, v); W.ev.crafted = (W.ev.crafted || 0) + 1;
   Q.push({id, t: 0, T: craftT(r)}); log(r.name + ' 제작 시작 — ' + craftT(r) + '초'); sfx('tap'); renderCraft();
 });
 $('#craft').addEventListener('pointerdown', e => e.stopPropagation());
@@ -3368,7 +3373,7 @@ function updateTame(m, dt) {
     }
   } else if (m.state === 'eat') {
     const F = m.food || campOf(m);
-    if (walk(F.x, F.y + (F.type ? 12 : 8), sp)) { const S = F.type ? F.items : campStore(F), fav = FAV[m.sp], fk = (S[fav] > 0 ? fav : [...FOODS].reverse().find(k => S[k] > 0)); if (fk) { S[fk]--; m.hunger = 100; m.mood = Math.min(100, (m.mood ?? 50) + (fk === fav ? 25 : 5)); float(m.x, m.y - 16, fk === fav ? '좋아하는 음식!' : '냠', '#ffd08a'); if (chestOpen === F) renderChest(); } m.food = null; m.state = 'idle'; }
+    if (walk(F.x, F.y + (F.type ? 12 : 8), sp)) { const S = F.type ? F.items : campStore(F), fav = FAV[m.sp], ckL = [...FOODS].reverse().filter(k => S[k] > 0 && COOKED().has(k)), fk = (S[fav] > 0 && COOKED().has(fav) ? fav : ckL[0] || (S[fav] > 0 ? fav : [...FOODS].reverse().find(k => S[k] > 0))); if (fk) { S[fk]--; m.hunger = Math.min(100, m.hunger + feedAmt(fk, fav)); m.mood = Math.min(100, (m.mood ?? 50) + (fk === fav ? 25 : 5)); float(m.x, m.y - 16, fk === fav ? '좋아하는 음식!' : '냠', '#ffd08a'); if (chestOpen === F) renderChest(); } m.food = null; m.state = 'idle'; }
   }
 }
 
@@ -5338,8 +5343,8 @@ function renderCook() {
   $('#cookTitle').textContent = isPot ? '가마솥 · 한식 요리' : '모닥불 · 굽기';
   const row = r => {
     const festNo = r.fest && fest() !== r.fest;
-    const can = !festNo && (isPot || r.grill) && Object.entries(r.need).every(([k, v]) => (p.inv[k] || 0) >= v), it = ITEMS[r.id];
-    const need = Object.entries(r.need).map(([k, v]) => `<span class="ing${(p.inv[k] || 0) >= v ? '' : ' no'}">${iconImg(k, '')}${NAMES[k]} ${v}</span>`).join('');
+    const can = !festNo && (isPot || r.grill) && Object.entries(r.need).every(([k, v]) => haveN(k) >= v), it = ITEMS[r.id];
+    const need = Object.entries(r.need).map(([k, v]) => `<span class="ing${haveN(k) >= v ? '' : ' no'}">${iconImg(k, '')}${NAMES[k]} ${v}</span>`).join('');
     return `<div class="crec">${iconImg(r.id, 'big')}<div class="ct"><b>${it.name}</b>${it.buff ? `<em>${BUFF_N[it.buff[0]]} ${it.buff[1]}초</em>` : ''}<div class="ings">${need}</div></div><button class="s" data-cook="${r.id}" ${can && q.length < 6 ? '' : 'disabled'}>${festNo ? FEST_N[r.fest] + '에만' : !isPot && !r.grill ? '가마솥 필요' : '만들기'}</button></div>`;
   };
   $('#cookList').innerHTML = `<h4>구이 <small>모닥불이나 가마솥</small></h4>${COOK.filter(r => r.grill).map(row).join('')}<h4>한식 요리 <small>가마솥에서만</small></h4>${COOK.filter(r => !r.grill).map(row).join('')}<p class="note">${q.length ? '조리 중 ' + q.length + '개 — 하나에 2.5초, 다 되면 옆에 떨어져요.' : '재료를 넣으면 2.5초 뒤 요리가 완성돼 옆에 떨어져요. 한 번에 6개까지.'}</p>`;
@@ -5452,7 +5457,7 @@ stop('#cookUI', e => {
   if (e.target.closest('#cookClose')) { closeCook(); return; }
   const b = e.target.closest('[data-cook]'); if (!b || b.disabled || !cookAt) return;
   const r = COOK.find(x => x.id === b.dataset.cook), p = W.player, q = cookAt === FIRE ? W.fireQ : cookAt.q;
-  for (const [k, v] of Object.entries(r.need)) p.inv[k] -= v;
+  for (const [k, v] of Object.entries(r.need)) takeN(k, v);
   q.push(r.id); lastInv = ''; gainXP(3); renderCook();
 });
 stop('#chestUI', e => {
