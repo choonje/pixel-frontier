@@ -1577,6 +1577,8 @@ function blockedP(x, y) { const q = sAt(Math.floor(x / TILE), Math.floor((y - 2)
 const PATHM = {path: 1.3, path2: 1.15, path3: 1.3}, isPathT = t => !!PATHM[t];
 const onPath = (x, y) => { const q = sAt(Math.floor(x / TILE), Math.floor((y - 2) / TILE)); return q && PATHM[q.type] ? PATHM[q.type] : 0; };
 function blockedW(x, y) { const q = sAt(Math.floor(x / TILE), Math.floor((y - 2) / TILE)); return q && q.type !== 'plot' && !isPathT(q.type) && q.type !== 'sprinkler'; }
+const buildR = cp => (14 + ((cp.lv || 1) - 1)) * TILE;
+const inBuild = (x, y) => W.camps.some(cp => Math.hypot(x - cp.x, y - cp.y) <= buildR(cp));
 function placeWhy(tx, ty, type) { for (const [x, y] of footTiles(type, tx, ty)) { const w = placeWhy1(x, y, type); if (w) return FOOT[type] ? w + ' (' + footOf(type).join('×') + '칸 필요)' : w; } return ''; }
 function placeWhy1(tx, ty, type) {
   if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return '맵 밖이에요';
@@ -1589,6 +1591,7 @@ function placeWhy1(tx, ty, type) {
   if (type === 'bench' && stCount('bench') >= W.camps.length - 1) return W.camps.length < 2 ? '첫 초가엔 이미 작업대가 있어요 — 초가를 하나 더 세우면 만들 수 있어요' : '작업대는 초가마다 1개예요';
   if (type === 'camp') { if (W.camps.length >= campLimit()) return '초가는 Lv.5마다 하나씩 더 세울 수 있어요 (지금 ' + campLimit() + '개)'; if (W.camps.some(c => Math.hypot(c.x - (tx * TILE + 8), c.y - (ty * TILE + 8)) < 24 * TILE)) return '다른 초가와 24칸 이상 떨어져야 해요'; if (sealed(tx * TILE + 8, ty * TILE + 8)) return '결계 안에는 세울 수 없어요'; }
   const cx = tx * TILE + 8, cy = ty * TILE + 8;
+  if (type !== 'camp' && !inBuild(cx, cy)) { const cp = W.camps.reduce((a, c) => !a || Math.hypot(cx - c.x, cy - c.y) < Math.hypot(cx - a.x, cy - a.y) ? c : a, null); return '초가에서 너무 멀어요 — 초가 둘레 ' + (cp ? buildR(cp) / TILE : 14) + '칸 안에만 지을 수 있어요 (초가를 키우면 넓어져요)'; }
   for (const [dx, dy] of [[0, 0], [-6, -6], [6, -6], [-6, 6], [6, 6]]) if (isWater(cx + dx, cy + dy)) return '물 위에는 설치할 수 없어요';
   if (W.res.some(r => r.alive && Math.abs(r.x - cx) < 12 && Math.abs(r.y - 2 - cy) < 11)) return '나무나 바위가 있어요';
   if (Math.abs(cx - CORE.x) < 26 && cy > CORE.y - 32 && cy < CORE.y + 14) return '초가 자리예요';
@@ -4300,6 +4303,7 @@ function drawBed() {
   for (const q of W.st.values()) if (isPathT(q.type)) drawPathT(q);
   for (const q of W.st.values()) if (q.type === 'plot') drawPlotTile(q);
   const gi = ghostInfo(); if (!gi) return;
+  if (W.player.sel !== 'camp' || carryS) for (const cp of W.camps) { const r = buildR(cp); if (Math.abs(cp.x - W.player.x) > r + 400) continue; ctx.save(); ctx.fillStyle = 'rgba(255,240,180,.07)'; ctx.beginPath(); ctx.arc(Math.round(cp.x), Math.round(cp.y), r, 0, 6.283); ctx.fill(); ctx.strokeStyle = 'rgba(255,230,140,.75)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -W.t * 8; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
   const p = W.player, x = gi.tx * TILE, y = gi.ty * TILE, ok = !gi.why;
   ctx.globalAlpha = 0.55;
   if (!gi.remove) { const q = {type: p.sel, tx: gi.tx, ty: gi.ty, x: footX(p.sel, gi.tx), y: y + 8, items: {}, q: [], out: {}}; if (p.sel === 'plot') drawPlotTile(q, true); else if (isPathT(p.sel)) drawPathT(q); else drawStruct(q, true); }
