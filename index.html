@@ -1005,7 +1005,7 @@ function findTarget() {
     if (PROC[q.type]) { const d = dist(p, q); if (d <= rr + 8) consider(q, 'proc', d, (q.pout || 0) > 0 ? NAMES[PROC[q.type].out] + '\n꺼내기 ' + q.pout : (q.pq || 0) > 0 ? PROC[q.type].verb.replace(' ', '\n') : PROC[q.type].name + '\n재료 넣기'); continue; }
     if (q.type !== 'chest' && q.type !== 'furnace' && q.type !== 'duiju') continue;
     const d = dist(p, q); if (d > rr + 8) continue;
-    if (q.type === 'chest') consider(q, 'chest', d, '보관함\n열기 ' + chestTot(q) + '/' + chestCap(q));
+    if (q.type === 'chest') consider(q, 'chest', d, '보관함\n열기 ' + chestTot(q));
     else if (q.type === 'duiju') consider(q, 'chest', d, '뒤주\n열기');
     else { const out = Object.values(q.out).reduce((a, b) => a + b, 0); consider(q, 'furnace', d, out ? '주괴\n꺼내기 ' + out : q.q.length ? '제련 중\n' + q.q.length : '제련\n하기'); }
   }
@@ -1994,7 +1994,7 @@ const chestMax = () => 1 + W.camps.reduce((a, c) => a + c.lv, 0);
 const duijuMax = () => W.camps.length;
 const stCount = t => { let n = 0; for (const q of W.st.values()) if (q.type === t) n++; return n; };
 const chestSpr = q => ['chest', 'chest2', 'chest3', 'chest4'][(q.lv || 1) - 1];
-const chestCap = q => CHEST_LV[(q.lv || 1) - 1].cap;
+const chestCap = q => 1e9;
 const chestTot = q => Object.values(q.items || {}).reduce((a, b) => a + b, 0);
 function nearCamp(o, r) { let b = null, bd = r; for (const c of W.camps) { const d = Math.hypot(c.x - o.x, c.y - o.y); if (d < bd) { bd = d; b = c; } } return b; }
 function chestSpotNear(cp) { const tx0 = Math.floor(cp.x / TILE), ty0 = Math.floor(cp.y / TILE); for (let r = 2; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const tx = tx0 + dx, ty = ty0 + dy, x = tx * TILE + 8, y = ty * TILE + 8; if (tx < 0 || ty < 0 || tx >= MW || ty >= MH || sAt(tx, ty) || isWater(x, y) || bldBlock(x, y + 2) || W.res.some(q => q.alive && Math.abs(q.x - x) < 12 && Math.abs(q.y - 2 - y) < 11)) continue; if (Math.abs(x - CORE.x) < 30 && y > CORE.y - 34 && y < CORE.y + 16) continue; if (Math.hypot(x - FIRE.x, y - FIRE.y) < 20 || Math.hypot(x - BENCH.x, y - BENCH.y) < 24) continue; return [tx, ty]; } return null; }
@@ -5359,7 +5359,7 @@ function renderChest() {
   const inBox = Object.entries(c.items).filter(([, v]) => v > 0);
   if (!$('#chInfo')) { const el = document.createElement('div'); el.id = 'chInfo'; $('#chBox').parentNode.insertBefore(el, $('#chBox')); }
   const nx = c.type === 'chest' ? CHEST_LV[c.lv || 1] : null;
-  $('#chInfo').innerHTML = c.type === 'chest' ? `<div class="chCap"><b>${chestTot(c)} / ${chestCap(c)}</b>개 보관<i><b style="width:${Math.min(100, chestTot(c) / chestCap(c) * 100)}%"></b></i>${nx ? `<span class="chUp">→ ${nx.name}(${nx.cap}개): ${costHTML(nx.cost)} <button class="s g" data-chup="1"${costOK(nx.cost) ? '' : ' disabled'}>업그레이드</button></span>` : '<span class="chUp">최고 단계 보관함</span>'}</div>`
+  $('#chInfo').innerHTML = c.type === 'chest' ? `<div class="chCap"><b>${chestTot(c)}</b>개 보관 · 개수 제한 없음</div>`
     : c.type === 'duiju' ? '<p class="tip">음식만 넣을 수 있어요. 이 뒤주에서 12칸 안 초가에 배치된 영물이 배고프면 알아서 꺼내 먹어요 (좋아하는 음식 먼저).</p>' : '';
   $('#chBox').innerHTML = inBox.length ? inBox.map(([k, v]) => cell(k, v, 'box')).join('') : '<p class="note">비어 있어요</p>';
   $('#chBag').innerHTML = ORDER.filter(k => MOVE_TYPES[ITEMS[k].type] && (p.inv[k] || 0) > 0 && (c.type !== 'duiju' || isFood(k))).map(k => cell(k, p.inv[k], 'bag')).join('');
