@@ -1003,7 +1003,7 @@ function findTarget() {
     if (q.type === 'pot') { const d = dist(p, q); if (d <= rr + 8) consider(q, 'cook', d, q.q.length ? '요리 중\n' + q.q.length : '요리\n하기'); continue; }
     if (false) {}
     if (q.type === 'nest') { const d = dist(p, q); if (d <= rr + 10) consider(q, 'nest', d, q.br ? '알 품는 중' : q.egg ? '부화 중' : '알 둥지'); continue; }
-    if (q.type === 'barter') { const d = dist(p, q); if (d <= rr + 8) consider(q, 'barter', d, bOutN(q) ? '교환품\n받기 ' + bOutN(q) : '물물\n교환소'); continue; }
+    if (q.type === 'barter') { const d = dist(p, q); if (d <= rr + 8) consider(q, 'barter', d, bOutN(q) ? '교환품\n받기 ' + bOutN(q) : BX_LV[bxLv(q)].name.replace(' ', '\n')); continue; }
     if (PROC[q.type]) { const d = dist(p, q); if (d <= rr + 8) consider(q, 'proc', d, (q.pout || 0) > 0 ? NAMES[PROC[q.type].out] + '\n꺼내기 ' + q.pout : (q.pq || 0) > 0 ? PROC[q.type].verb.replace(' ', '\n') : PROC[q.type].name + '\n재료 넣기'); continue; }
     if (q.type !== 'chest' && q.type !== 'furnace' && q.type !== 'duiju') continue;
     const d = dist(p, q); if (d > rr + 8) continue;
@@ -2051,11 +2051,16 @@ function haulWork(m, H, sp, walk) {
     if (m.carry) { emote(m, '날라 줄게요!'); creXP(m, 2); } q.hClaim = null; m.hq = null; m.state = m.carry ? 'back' : 'idle'; }
   return true; }
 
-const BARTER = {iron: {in: 'stone', n: 30, out: 'iron_ore', g: 1, t: 10, job: '채굴', nm: '돌 30 → 철광석 1'}, copper: {in: 'stone', n: 20, out: 'copper_ore', g: 1, t: 8, job: '채굴', nm: '돌 20 → 구리 광석 1'}, fiber: {in: 'wood', n: 10, out: 'fiber', g: 3, t: 6, job: '벌목', nm: '나무 10 → 섬유 3'}};
-const BIN_MAX = 900, BOUT_MAX = 99;
+const BARTER = {iron: {in: 'stone', n: 30, out: 'iron_ore', g: 1, t: 10, job: '채굴', nm: '돌 30 → 철광석 1', lv: 1}, copper: {in: 'stone', n: 20, out: 'copper_ore', g: 1, t: 8, job: '채굴', nm: '돌 20 → 구리 광석 1', lv: 1}, fiber: {in: 'wood', n: 10, out: 'fiber', g: 3, t: 6, job: '벌목', nm: '나무 10 → 섬유 3', lv: 1},
+  plank: {in: 'wood', n: 6, out: 'plank', g: 2, t: 8, job: '벌목', nm: '나무 6 → 판자 2', lv: 2}, silver: {in: 'stone', n: 50, out: 'silver_ore', g: 1, t: 14, job: '채굴', nm: '돌 50 → 은광석 1', lv: 2}, gold: {in: 'stone', n: 60, out: 'gold_ore', g: 1, t: 16, job: '채굴', nm: '돌 60 → 금광석 1', lv: 2},
+  cutstone: {in: 'stone', n: 6, out: 'cutstone', g: 2, t: 9, job: '채굴', nm: '돌 6 → 다듬은 돌 2', lv: 3}, crystal: {in: 'stone', n: 90, out: 'crystal', g: 1, t: 22, job: '채굴', nm: '돌 90 → 수정 1', lv: 3}, jade: {in: 'stone', n: 100, out: 'jade', g: 1, t: 24, job: '채굴', nm: '돌 100 → 옥 1', lv: 3},
+  obsidian: {in: 'stone', n: 120, out: 'obsidian', g: 1, t: 28, job: '채굴', nm: '돌 120 → 흑요석 1', lv: 4}};
+const BX_LV = [null, {name: '물물 교환소'}, {name: '광석 선별장', cost: {wood: 40, stone: 40, iron: 6}, plv: 6}, {name: '석수 교환소', cost: {plank: 20, cutstone: 10, gold: 3}, plv: 12}, {name: '보석 감정소', cost: {plank: 30, steel: 3, jade: 2}, plv: 20}];
+const bxLv = q => Math.min(BX_LV.length - 1, q.lv || 1);
+const BIN_MAX = 1800, BOUT_MAX = 199;
 const bMode = q => BARTER[q.bm] ? q.bm : 'iron';
 const bBins = q => { if (!q.bins) { q.bins = {}; if (q.bin) { q.bins[bMode(q)] = q.bin; } q.bin = 0; } return q.bins; };
-const bAct = q => { const b = bBins(q), v = bMode(q); if ((b[v] || 0) >= BARTER[v].n) return v; for (const k in BARTER) if ((b[k] || 0) >= BARTER[k].n) return k; return null; };
+const bAct = q => { const b = bBins(q), v = bMode(q), L = bxLv(q); if (BARTER[v].lv <= L && (b[v] || 0) >= BARTER[v].n) return v; for (const k in BARTER) if (BARTER[k].lv <= L && (b[k] || 0) >= BARTER[k].n) return k; return null; };
 const bOutN = q => Object.values(q.bo || {}).reduce((a, b) => a + b, 0);
 const bHelpers = q => W.tame.filter(m => m.bst === q && m.state === 'b_work' && m.bAt);
 function barterTick(dt) { for (const q of stOf('barter')) { const ak = bAct(q); if (!ak) { q.bp = 0; continue; } if (q.bak !== ak) { q.bak = ak; q.bp = 0; } const B = BARTER[ak], H = bHelpers(q); if (!H.length || bOutN(q) >= BOUT_MAX) continue; q.bp = (q.bp || 0) + dt * H.reduce((a, m) => a + 0.75 + 0.25 * aptLv(m, B.job), 0); if (q.bp >= B.t) { q.bp = 0; bBins(q)[ak] -= B.n; q.bo = q.bo || {}; q.bo[B.out] = (q.bo[B.out] || 0) + B.g; float(q.x, q.y - 24, NAMES[B.out] + ' +' + B.g, '#a6e07e'); burst(q.x, q.y - 8, 6, ['#c8c0b0', '#e86a2a', '#ffffff'], 30, 30); H.forEach(m => creXP(m, 2)); if (barOpen === q) renderBarter(); } } }
@@ -2068,7 +2073,8 @@ function barterWork(m, H, sp, walk) {
 let barOpen = null;
 function openBarter(q) { barOpen = q; renderBarter(); $('#barterUI').classList.add('on'); }
 function renderBarter() { const q = barOpen; if (!q) return; const p = W.player, vm = bMode(q), B = BARTER[vm], bb = bBins(q), have = haveN(B.in), bin = bb[vm] || 0, cyc = Math.floor(bin / B.n), ak = bAct(q), H = bHelpers(q), spd = H.reduce((a, m) => a + 0.75 + 0.25 * aptLv(m, B.job), 0), cur = ak === vm, left = cyc ? Math.ceil(((cyc - (cur ? 1 : 0)) * B.t + (cur ? B.t - (q.bp || 0) : 0)) / Math.max(0.75, spd || 0.75)) : 0;
-  let h = `<div class="bxModes">` + Object.entries(BARTER).map(([k, b]) => `<button class="s g${bMode(q) === k ? ' on' : ''}" data-bxm="${k}"><img src="${ICON[b.out]}" alt=""> ${b.nm}${bb[k] ? ` <em>${bb[k]}</em>` : ''}</button>`).join('') + `</div>`;
+  const L = bxLv(q), NX = BX_LV[L + 1], upOK = NX && costOK(NX.cost) && p.lv >= NX.plv;
+  let h = `<div class="cT2"><span class="cLv">Lv.${L}</span><b>${BX_LV[L].name}</b>${NX ? `<button class="s g cUpB${upOK ? ' rdy' : ''}" data-bxa="up"${upOK ? '' : ' disabled'}>→ ${NX.name}</button>` : '<small>최고 등급</small>'}</div>${NX ? `<div class="cUp cUp2">강화: ${costHTML(NX.cost)} <span class="cst${p.lv >= NX.plv ? ' ok' : ' no'}">캐릭터 Lv.${NX.plv}</span> · 열리는 교환: ${Object.values(BARTER).filter(b => b.lv === L + 1).map(b => NAMES[b.out]).join(', ')}</div>` : ''}<div class="bxModes">` + Object.entries(BARTER).map(([k, b]) => b.lv > L ? `<button class="s g" disabled><img src="${ICON[b.out]}" alt=""> Lv.${b.lv}</button>` : `<button class="s g${bMode(q) === k ? ' on' : ''}" data-bxm="${k}"><img src="${ICON[b.out]}" alt=""> ${b.nm}${bb[k] ? ` <em>${bb[k]}</em>` : ''}</button>`).join('') + `</div>`;
   h += `<div class="bxRow"><img src="${ICON[B.in]}" alt=""><div><b>올려 둔 ${NAMES[B.in]} ${bin}</b> / ${BIN_MAX}<small>${cyc}번 바꿀 수 있어요 · 한 번에 ${B.t}초 (영물 작업 기준)</small><div class="bxBar"><i style="width:${cur ? Math.round((q.bp || 0) / B.t * 100) : 0}%"></i></div></div></div>`;
   h += `<div class="bxBtns"><button class="s g" data-bxa="${B.n}"${have >= B.n ? '' : ' disabled'}>+${B.n}</button><button class="s g" data-bxa="${B.n * 10}"${have >= B.n ? '' : ' disabled'}>+${B.n * 10}</button><button class="s g" data-bxa="all"${have >= 1 ? '' : ' disabled'}>가방+보관함 전부 (${have})</button><button class="s g" data-bxa="back"${bin ? '' : ' disabled'}>도로 빼기</button></div>`;
   h += `<p class="bxInfo">${H.length && cur ? `🔨 ${H.map(m => m.nick || SP[m.sp].name).join(', ')} 작업 중 · 남은 시간 약 ${left}초` : H.length && ak ? `🔨 지금은 ${BARTER[ak].nm.split(' →')[0]} 쪽을 먼저 작업 중 — 끝나면 이어서 해요` : bin >= B.n ? `⏳ ${B.job} 적성 영물을 기다리는 중 — 초가에 ${B.job} 영물을 배치해 두세요` : `${NAMES[B.in]}을(를) ${B.n}개 이상 올려 두면 영물이 와서 바꿔요`}</p>`;
@@ -2262,9 +2268,10 @@ $('#closeSrc').addEventListener('pointerdown', e => { e.stopPropagation(); $('#s
 $('#srcUI').addEventListener('pointerdown', e => e.stopPropagation());
 $('#closeBarter').addEventListener('pointerdown', e => { e.stopPropagation(); $('#barterUI').classList.remove('on'); barOpen = null; });
 $('#barterUI').addEventListener('pointerdown', e => { e.stopPropagation(); const q = barOpen; if (!q) return; const p = W.player, B = BARTER[bMode(q)];
-  const mb = e.target.closest('[data-bxm]'); if (mb) { const nm = mb.dataset.bxm; if (nm !== bMode(q)) { q.bm = nm; sfx('tap'); renderBarter(); } return; }
+  const mb = e.target.closest('[data-bxm]'); if (mb) { const nm = mb.dataset.bxm; if (BARTER[nm].lv > bxLv(q)) return; if (nm !== bMode(q)) { q.bm = nm; sfx('tap'); renderBarter(); } return; }
   const ab = e.target.closest('[data-bxa]'); if (!ab || ab.disabled) return; const a = ab.dataset.bxa;
-  if (a === 'take') { for (const [k, v] of Object.entries(q.bo || {})) if (v > 0) { p.inv[k] = (p.inv[k] || 0) + v; float(q.x, q.y - 20, NAMES[k] + ' +' + v, '#a6e07e'); } q.bo = {}; sfx('pick'); }
+  if (a === 'up') { const L = bxLv(q), NX = BX_LV[L + 1]; if (NX && costOK(NX.cost) && p.lv >= NX.plv) { costPay(NX.cost); q.lv = L + 1; sfx('quest'); burst(q.x, q.y - 10, 18, ['#fff070', '#ffffff', '#a6e07e'], 80, 40); showToast(NX.name + '!<small>새 교환: ' + Object.values(BARTER).filter(b => b.lv === q.lv).map(b => NAMES[b.out]).join(', ') + '</small>', 3); } }
+  else if (a === 'take') { for (const [k, v] of Object.entries(q.bo || {})) if (v > 0) { p.inv[k] = (p.inv[k] || 0) + v; float(q.x, q.y - 20, NAMES[k] + ' +' + v, '#a6e07e'); } q.bo = {}; sfx('pick'); }
   else if (a === 'back') { const bb = bBins(q), vm = bMode(q); p.inv[B.in] = (p.inv[B.in] || 0) + (bb[vm] || 0); bb[vm] = 0; if (q.bak === vm) q.bp = 0; sfx('tap'); }
   else { const bb = bBins(q), vm = bMode(q), have = haveN(B.in), room = BIN_MAX - (bb[vm] || 0); let n = a === 'all' ? have : Math.min(+a, have); n = Math.min(n, room); if (n <= 0) { log(room <= 0 ? '교환소가 가득 찼어요' : NAMES[B.in] + '이(가) 없어요'); return; } takeN(B.in, n); bb[vm] = (bb[vm] || 0) + n; float(q.x, q.y - 20, NAMES[B.in] + ' ' + n + ' 올림', '#ffd08a'); sfx('place'); }
   renderBarter(); if (typeof renderHot === 'function') renderHot(); });
@@ -5445,7 +5452,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.02-1616';
+const APP_VER = '2026.12.02-1621';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
@@ -5474,6 +5481,7 @@ function showSrc(k) { if (!ITEMS[k] && MERGE[k]) k = MERGE[k]; if (!ITEMS[k]) re
   $('#srcBody').innerHTML = `<div class="infoRow">${iconImg(k, 'big')}<div><b>${NAMES[k]}</b><small>${it.desc || ''}</small><small>가방 ${inv} · 보관함 포함 ${hv}</small></div></div><h4 class="creH">얻는 곳</h4>` + (S.length ? S.map(([i, t, c]) => `<div class="srcRow"><i>${i}</i><div>${t}${need(c)}</div></div>`).join('') : '<p class="note">설명을 참고하세요</p>') + (U.length ? `<h4 class="creH">쓰이는 곳</h4><p class="srcUse">${U.slice(0, 24).join(' · ')}${U.length > 24 ? ' …' : ''}</p>` : '');
   $('#srcUI').classList.add('on'); }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-src]'); if (!t) return; e.stopPropagation(); showSrc(t.dataset.src); }, true);
+
 function openOpt() { renderOpt(); $('#optUI').classList.add('on'); }
 $('#closeOpt').addEventListener('pointerdown', e => { e.stopPropagation(); $('#optUI').classList.remove('on'); });
 $('#optUI').addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('[data-ov],[data-oact]'); if (!b) return;
@@ -5733,6 +5741,13 @@ const HOME_LV = [
   {name: '솟을대문 집', cost: {cutstone: 40, plank: 40, cloth: 10, steel: 6, coin: 900}, plv: 23, perk: '일터 작업 속도 +25% · 솟을대문 · 청사초롱'},
   {name: '대갓집', cost: {steel: 15, onggi: 10, cloth: 20, bead: 5, makgeolli: 10, salt: 20, coin: 1500}, plv: 30, perk: '영물 작업 +15% · 판매가 +10% · 정자'},
 ];
+{ const w2p = c => { if (c && c.wood) { c.plank = (c.plank || 0) + Math.ceil(c.wood / 2); delete c.wood; } };
+  for (const r of RECIPES) if (isBuild(r) && rTier(r) >= 3 && !['sawpit', 'barter', 'camp', 'lumber', 'chest'].includes(r.id)) w2p(r.need);
+  for (let i = 3; i < BENCH_LV.length; i++) w2p(BENCH_LV[i].cost);
+  for (const k in STN_LV) for (let i = 3; i < STN_LV[k].length; i++) w2p(STN_LV[k][i].cost);
+  for (let i = 4; i < CAMP_LV.length; i++) w2p(CAMP_LV[i].cost);
+  for (let i = 3; i < HOME_LV.length; i++) w2p(HOME_LV[i].cost); }
+
 const storeCap = () => 200 + (homeLv() >= 2 ? 100 : 0) + (homeLv() >= 5 ? 200 : 0);
 const homeLv = () => (W && W.ev && W.ev.homeLv) || 0;
 let HOMEO = null; const HOME = () => HOMEO;
