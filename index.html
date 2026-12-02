@@ -1006,7 +1006,7 @@ function findTarget() {
     if (PROC[q.type]) { const d = dist(p, q); if (d <= rr + 8) consider(q, 'proc', d, (q.pout || 0) > 0 ? NAMES[PROC[q.type].out] + '\n꺼내기 ' + q.pout : (q.pq || 0) > 0 ? PROC[q.type].verb.replace(' ', '\n') : PROC[q.type].name + '\n재료 넣기'); continue; }
     if (q.type !== 'chest' && q.type !== 'furnace' && q.type !== 'duiju') continue;
     const d = dist(p, q); if (d > rr + 8) continue;
-    if (q.type === 'chest') consider(q, 'chest', d, '보관함\n열기 ' + chestTot(q));
+    if (q.type === 'chest') consider(q, 'chest', d, '보관함\n열기 ' + chestTot(q) + '/' + chestCap(q));
     else if (q.type === 'duiju') consider(q, 'chest', d, '뒤주\n열기');
     else { const out = Object.values(q.out).reduce((a, b) => a + b, 0); consider(q, 'furnace', d, out ? '주괴\n꺼내기 ' + out : q.q.length ? '제련 중\n' + q.q.length : '제련\n하기'); }
   }
@@ -1587,7 +1587,7 @@ function placeWhy1(tx, ty, type) {
   if (sAt(tx, ty)) return '이미 설치돼 있어요';
   if (bldBlock(tx * TILE + 8, ty * TILE + 10) || bldBlock(tx * TILE + 8, ty * TILE + 2)) return '건물 자리예요';
   if (type === 'plot' && W.plots.length >= plotMax()) return '밭은 Lv.' + W.player.lv + '에서 ' + plotMax() + '칸까지예요 (레벨업하면 4칸씩 늘어요)';
-  if (type === 'chest' && stCount('chest') >= chestMax()) return '보관함은 ' + chestMax() + '개까지예요 (초가 레벨을 올리면 늘어요)';
+
   if (type === 'duiju' && stCount('duiju') >= duijuMax()) return '뒤주는 초가마다 1개예요';
   if ((type === 'jeongja' || type === 'mulle') && stCount(type) >= W.camps.length) return NAMES[type] + '는 초가마다 1개예요';
   if (type === 'bench' && stCount('bench') >= W.camps.length - 1) return W.camps.length < 2 ? '첫 초가엔 이미 작업대가 있어요 — 초가를 하나 더 세우면 만들 수 있어요' : '작업대는 초가마다 1개예요';
@@ -1995,7 +1995,7 @@ const chestMax = () => 1 + W.camps.reduce((a, c) => a + c.lv, 0);
 const duijuMax = () => W.camps.length;
 const stCount = t => { let n = 0; for (const q of W.st.values()) if (q.type === t) n++; return n; };
 const chestSpr = q => ['chest', 'chest2', 'chest3', 'chest4'][(q.lv || 1) - 1];
-const chestCap = q => 1e9;
+const chestCap = q => CHEST_LV[(q.lv || 1) - 1].cap;
 const chestTot = q => Object.values(q.items || {}).reduce((a, b) => a + b, 0);
 function nearCamp(o, r) { let b = null, bd = r; for (const c of W.camps) { const d = Math.hypot(c.x - o.x, c.y - o.y); if (d < bd) { bd = d; b = c; } } return b; }
 function chestSpotNear(cp) { const tx0 = Math.floor(cp.x / TILE), ty0 = Math.floor(cp.y / TILE); for (let r = 2; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const tx = tx0 + dx, ty = ty0 + dy, x = tx * TILE + 8, y = ty * TILE + 8; if (tx < 0 || ty < 0 || tx >= MW || ty >= MH || sAt(tx, ty) || isWater(x, y) || bldBlock(x, y + 2) || W.res.some(q => q.alive && Math.abs(q.x - x) < 12 && Math.abs(q.y - 2 - y) < 11)) continue; if (Math.abs(x - CORE.x) < 30 && y > CORE.y - 34 && y < CORE.y + 16) continue; if (Math.hypot(x - FIRE.x, y - FIRE.y) < 20 || Math.hypot(x - BENCH.x, y - BENCH.y) < 24) continue; return [tx, ty]; } return null; }
@@ -5295,9 +5295,9 @@ function renderCamp() {
   const S = campStore(cp), sn = Object.values(S).reduce((a, b) => a + b, 0);
   const head = `<div class="campHd"><div>배치 <b>${campN(cp)} / ${campMaxN(cp)}</b>마리 · 둘레 12칸에서 자기 일을 알아서 해요 · 보관함 ${stOf('chest').filter(q => Math.hypot(q.x - cp.x, q.y - cp.y) < CAMP_R).length}개</div>
     <div class="campBtns">${cp.id === 0 ? '<button class="s g" data-camp="enter">초가 안으로</button>' : '<button class="s" data-camp="remove">철거</button>'}</div>
-    ${nx ? `<div class="campUp">Lv.${cp.lv + 1} 업그레이드 → 배치 ${nx.max}마리 · 보관함 +1 · ${costHTML(nx.cost)} <span class="cst${p.lv >= nx.plv ? '' : ' no'}">캐릭터 Lv.${nx.plv}</span> <button class="s g" data-camp="up"${costOK(nx.cost) && p.lv >= nx.plv ? '' : ' disabled'}>업그레이드</button></div>` : '<div class="campUp">최고 레벨 초가예요</div>'}
+    ${nx ? `<div class="campUp">Lv.${cp.lv + 1} 업그레이드 → 배치 ${nx.max}마리 · ${costHTML(nx.cost)} <span class="cst${p.lv >= nx.plv ? '' : ' no'}">캐릭터 Lv.${nx.plv}</span> <button class="s g" data-camp="up"${costOK(nx.cost) && p.lv >= nx.plv ? '' : ' disabled'}>업그레이드</button></div>` : '<div class="campUp">최고 레벨 초가예요</div>'}
     ${W.camps.length > 1 ? `<div class="campWarp">순간이동 ${W.camps.filter(c => c !== cp).map(c => `<button class="s g" data-warp="${c.id}">${c.name}</button>`).join('')}</div>` : ''}
-    <div class="campLim">밭 ${W.plots.length}/${plotMax()} · 보관함 ${stCount('chest')}/${chestMax()} · 뒤주 ${stCount('duiju')}/${duijuMax()} · 초가 ${W.camps.length}/${campLimit()}</div></div>`;
+    <div class="campLim">밭 ${W.plots.length}/${plotMax()} · 보관함 ${stCount('chest')}개 · 뒤주 ${stCount('duiju')}/${duijuMax()} · 초가 ${W.camps.length}/${campLimit()}</div></div>`;
   const row = m => { const here = m.role === 'base' && (m.camp || 0) === cp.id;
     return `<div class="crow2"><div class="cI${m.shiny ? ' shiny' : ''}"><img src="${CICON[m.sp]}" alt=""></div><div class="ct"><div class="cN"><b>${m.evo ? '신령 ' : ''}${m.nick ? m.nick + ' <small>(' + SP[m.sp].name + ')</small>' : (m.shiny ? '무지개 ' : '') + SP[m.sp].name}</b>${m.star ? '<span class="star">' + '★'.repeat(m.star) + '</span>' : ''}<span class="bond" title="정">${'♥'.repeat(Math.floor((m.bond || 0) / 20))}${'♡'.repeat(5 - Math.floor((m.bond || 0) / 20))}</span><span class="clv">Lv.${m.lv || 1}</span></div><div class="cS"><span>${SP[m.sp].job}</span><span>배고픔 ${Math.round(m.hunger)}</span>${m.role === 'base' && !here ? `<span>${campOf(m).name}</span>` : ''}${m.role === 'base' && m.noWork ? `<span class="noWk">${m.noWhy || '일거리 없음 (둘레 12칸에 ' + SP[m.sp].job + ' 대상 없음)'}</span>` : ''}</div></div>
       <div class="cB"><div class="seg">${[['party', '동행'], ['here', '여기 배치'], ['box', '보관']].map(([a, t]) => `<button class="s g${(a === 'here' ? here : m.role === a) ? ' on' : ''}" data-cr="${a}" data-id="${m.id}">${t}</button>`).join('')}</div></div></div>`; };
@@ -5360,7 +5360,7 @@ function renderChest() {
   const inBox = Object.entries(c.items).filter(([, v]) => v > 0);
   if (!$('#chInfo')) { const el = document.createElement('div'); el.id = 'chInfo'; $('#chBox').parentNode.insertBefore(el, $('#chBox')); }
   const nx = c.type === 'chest' ? CHEST_LV[c.lv || 1] : null;
-  $('#chInfo').innerHTML = c.type === 'chest' ? `<div class="chCap"><b>${chestTot(c)}</b>개 보관 · 개수 제한 없음</div>`
+  $('#chInfo').innerHTML = c.type === 'chest' ? `<div class="chCap"><b>${chestTot(c)} / ${chestCap(c)}</b>개 보관<i><b style="width:${Math.min(100, chestTot(c) / chestCap(c) * 100)}%"></b></i>${nx ? `<span class="chUp">→ ${nx.name}(${nx.cap}개): ${costHTML(nx.cost)} <button class="s g" data-chup="1"${costOK(nx.cost) ? '' : ' disabled'}>업그레이드</button></span>` : '<span class="chUp">최고 단계 보관함</span>'}</div>`
     : c.type === 'duiju' ? '<p class="tip">음식만 넣을 수 있어요. 이 뒤주에서 12칸 안 초가에 배치된 영물이 배고프면 알아서 꺼내 먹어요 (좋아하는 음식 먼저).</p>' : '';
   $('#chBox').innerHTML = inBox.length ? inBox.map(([k, v]) => cell(k, v, 'box')).join('') : '<p class="note">비어 있어요</p>';
   $('#chBag').innerHTML = ORDER.filter(k => MOVE_TYPES[ITEMS[k].type] && (p.inv[k] || 0) > 0 && (c.type !== 'duiju' || isFood(k))).map(k => cell(k, p.inv[k], 'bag')).join('');
@@ -5399,7 +5399,7 @@ stop('#campUI', e => {
   if (cb && !cb.disabled) { const a = cb.dataset.camp;
     if (a === 'enter') { setCamp(null); enterTent(); return; }
     if (a === 'store') { openChest({store: true, camp: cp, get items() { return campStore(cp); }, x: cp.x, y: cp.y}); return; }
-    if (a === 'up') { const nx = CAMP_LV[cp.lv]; if (nx && costOK(nx.cost) && W.player.lv >= nx.plv) { costPay(nx.cost); cp.lv++; burst(cp.x, cp.y - 20, 20, ['#fff070', '#ffffff', '#e6b476'], 90, 40); showToast(cp.name + ' Lv.' + cp.lv + '!<small>배치 ' + campMaxN(cp) + '마리 · 보관함 ' + chestMax() + '개까지</small>', 3); gainXP(20 * cp.lv); } renderCamp(); return; }
+    if (a === 'up') { const nx = CAMP_LV[cp.lv]; if (nx && costOK(nx.cost) && W.player.lv >= nx.plv) { costPay(nx.cost); cp.lv++; burst(cp.x, cp.y - 20, 20, ['#fff070', '#ffffff', '#e6b476'], 90, 40); showToast(cp.name + ' Lv.' + cp.lv + '!<small>배치 ' + campMaxN(cp) + '마리</small>', 3); gainXP(20 * cp.lv); } renderCamp(); return; }
     if (a === 'remove') { if (campN(cp)) { log('배치된 영물을 먼저 다른 곳으로 옮겨 주세요'); return; } const S = campStore(cp); for (const [k, v] of Object.entries(S)) if (v > 0) W.player.inv[k] = (W.player.inv[k] || 0) + v; W.camps = W.camps.filter(c => c !== cp); W.player.inv.camp = (W.player.inv.camp || 0) + 1; log(cp.name + ' 철거 — 저장고 물건은 가방으로 옮겼어요'); setCamp(null); return; }
   }
   const wb = e.target.closest('[data-warp]'); if (wb) { const to = W.camps.find(c => c.id === +wb.dataset.warp); if (to) warpTo(to); return; }
@@ -5435,7 +5435,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.02-1441';
+const APP_VER = '2026.12.02-1501';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 function openOpt() { renderOpt(); $('#optUI').classList.add('on'); }
 $('#closeOpt').addEventListener('pointerdown', e => { e.stopPropagation(); $('#optUI').classList.remove('on'); });
