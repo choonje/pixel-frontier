@@ -2059,10 +2059,10 @@ function barterWork(m, H, sp, walk) {
   if (walk(q.x + SP2[0], q.y + SP2[1], sp)) { m.bAt = true; m.mv = false; m.face = q.x >= m.x ? 1 : -1; if (R() < 0.05) W.parts.push({x: q.x + (R() - 0.5) * 10, y: q.y - 8 - R() * 4, vx: (R() - 0.5) * 30, vy: -22 - R() * 16, g: 80, t: 0.5, c: B.in === 'wood' ? '#c08a52' : '#b0aaa0', s: 1}); } else m.bAt = false; return true; }
 let barOpen = null;
 function openBarter(q) { barOpen = q; renderBarter(); $('#barterUI').classList.add('on'); }
-function renderBarter() { const q = barOpen; if (!q) return; const p = W.player, vm = bMode(q), B = BARTER[vm], bb = bBins(q), have = p.inv[B.in] || 0, bin = bb[vm] || 0, cyc = Math.floor(bin / B.n), ak = bAct(q), H = bHelpers(q), spd = H.reduce((a, m) => a + 0.75 + 0.25 * aptLv(m, B.job), 0), cur = ak === vm, left = cyc ? Math.ceil(((cyc - (cur ? 1 : 0)) * B.t + (cur ? B.t - (q.bp || 0) : 0)) / Math.max(0.75, spd || 0.75)) : 0;
+function renderBarter() { const q = barOpen; if (!q) return; const p = W.player, vm = bMode(q), B = BARTER[vm], bb = bBins(q), have = haveN(B.in), bin = bb[vm] || 0, cyc = Math.floor(bin / B.n), ak = bAct(q), H = bHelpers(q), spd = H.reduce((a, m) => a + 0.75 + 0.25 * aptLv(m, B.job), 0), cur = ak === vm, left = cyc ? Math.ceil(((cyc - (cur ? 1 : 0)) * B.t + (cur ? B.t - (q.bp || 0) : 0)) / Math.max(0.75, spd || 0.75)) : 0;
   let h = `<div class="bxModes">` + Object.entries(BARTER).map(([k, b]) => `<button class="s g${bMode(q) === k ? ' on' : ''}" data-bxm="${k}"><img src="${ICON[b.out]}" alt=""> ${b.nm}${bb[k] ? ` <em>${bb[k]}</em>` : ''}</button>`).join('') + `</div>`;
   h += `<div class="bxRow"><img src="${ICON[B.in]}" alt=""><div><b>올려 둔 ${NAMES[B.in]} ${bin}</b> / ${BIN_MAX}<small>${cyc}번 바꿀 수 있어요 · 한 번에 ${B.t}초 (영물 작업 기준)</small><div class="bxBar"><i style="width:${cur ? Math.round((q.bp || 0) / B.t * 100) : 0}%"></i></div></div></div>`;
-  h += `<div class="bxBtns"><button class="s g" data-bxa="${B.n}"${have >= B.n ? '' : ' disabled'}>+${B.n}</button><button class="s g" data-bxa="${B.n * 10}"${have >= B.n ? '' : ' disabled'}>+${B.n * 10}</button><button class="s g" data-bxa="all"${have >= 1 ? '' : ' disabled'}>가진 것 전부 (${have})</button><button class="s g" data-bxa="back"${bin ? '' : ' disabled'}>도로 빼기</button></div>`;
+  h += `<div class="bxBtns"><button class="s g" data-bxa="${B.n}"${have >= B.n ? '' : ' disabled'}>+${B.n}</button><button class="s g" data-bxa="${B.n * 10}"${have >= B.n ? '' : ' disabled'}>+${B.n * 10}</button><button class="s g" data-bxa="all"${have >= 1 ? '' : ' disabled'}>가방+보관함 전부 (${have})</button><button class="s g" data-bxa="back"${bin ? '' : ' disabled'}>도로 빼기</button></div>`;
   h += `<p class="bxInfo">${H.length && cur ? `🔨 ${H.map(m => m.nick || SP[m.sp].name).join(', ')} 작업 중 · 남은 시간 약 ${left}초` : H.length && ak ? `🔨 지금은 ${BARTER[ak].nm.split(' →')[0]} 쪽을 먼저 작업 중 — 끝나면 이어서 해요` : bin >= B.n ? `⏳ ${B.job} 적성 영물을 기다리는 중 — 초가에 ${B.job} 영물을 배치해 두세요` : `${NAMES[B.in]}을(를) ${B.n}개 이상 올려 두면 영물이 와서 바꿔요`}</p>`;
   const O = Object.entries(q.bo || {}).filter(([, v]) => v > 0); h += `<div class="bxOut">${O.length ? O.map(([k, v]) => `<span><img src="${ICON[k]}" alt="">${NAMES[k]} ${v}</span>`).join('') + `<button class="s g" data-bxa="take">받기</button>` : '<small>완성품 없음 · 운반 영물이 있으면 보관함으로 날라 줘요</small>'}</div>`;
   $('#barterBody').innerHTML = h; }
@@ -2256,7 +2256,7 @@ $('#barterUI').addEventListener('pointerdown', e => { e.stopPropagation(); const
   const ab = e.target.closest('[data-bxa]'); if (!ab || ab.disabled) return; const a = ab.dataset.bxa;
   if (a === 'take') { for (const [k, v] of Object.entries(q.bo || {})) if (v > 0) { p.inv[k] = (p.inv[k] || 0) + v; float(q.x, q.y - 20, NAMES[k] + ' +' + v, '#a6e07e'); } q.bo = {}; sfx('pick'); }
   else if (a === 'back') { const bb = bBins(q), vm = bMode(q); p.inv[B.in] = (p.inv[B.in] || 0) + (bb[vm] || 0); bb[vm] = 0; if (q.bak === vm) q.bp = 0; sfx('tap'); }
-  else { const bb = bBins(q), vm = bMode(q), have = p.inv[B.in] || 0, room = BIN_MAX - (bb[vm] || 0); let n = a === 'all' ? have : Math.min(+a, have); n = Math.min(n, room); if (n <= 0) { log(room <= 0 ? '교환소가 가득 찼어요' : NAMES[B.in] + '이(가) 없어요'); return; } p.inv[B.in] -= n; bb[vm] = (bb[vm] || 0) + n; float(q.x, q.y - 20, NAMES[B.in] + ' ' + n + ' 올림', '#ffd08a'); sfx('place'); }
+  else { const bb = bBins(q), vm = bMode(q), have = haveN(B.in), room = BIN_MAX - (bb[vm] || 0); let n = a === 'all' ? have : Math.min(+a, have); n = Math.min(n, room); if (n <= 0) { log(room <= 0 ? '교환소가 가득 찼어요' : NAMES[B.in] + '이(가) 없어요'); return; } takeN(B.in, n); bb[vm] = (bb[vm] || 0) + n; float(q.x, q.y - 20, NAMES[B.in] + ' ' + n + ' 올림', '#ffd08a'); sfx('place'); }
   renderBarter(); if (typeof renderHot === 'function') renderHot(); });
 $('#closeNpc').addEventListener('pointerdown', e => { e.stopPropagation(); npcOpen = null; $('#npcUI').classList.remove('on'); });
 $('#npcBody').addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('[data-nq]'); if (b) npcAct(b.dataset.nq); });
@@ -5262,12 +5262,12 @@ const SMELT = [['silver_ore', 'silver'], ['copper_ore', 'copper'], ['iron_ore', 
 function openFurn(f) { furnOpen = f; $('#furnUI').classList.add('on'); $('#furnUI').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); if (bagOpen) setBag(false); renderFurn(); }
 function closeFurn() { if (!furnOpen) return; furnOpen = null; $('#furnUI').classList.remove('on'); $('#furnUI').setAttribute('aria-hidden', 'true'); if (!bagOpen && !creOpen && !campOpen) $('#scrim').classList.remove('on'); }
 function renderFurn() {
-  const f = furnOpen; if (!f) return; const p = W.player, out = Object.entries(f.out).filter(([, v]) => v > 0), room = 10 - f.q.length, wood = P.inf ? 999 : (p.inv.wood || 0);
+  const f = furnOpen; if (!f) return; const p = W.player, out = Object.entries(f.out).filter(([, v]) => v > 0), room = 10 - f.q.length, wood = P.inf ? 999 : haveN('wood');
   const qc = {}; for (const k of f.q) qc[k] = (qc[k] || 0) + 1;
   $('#furnBody').innerHTML = `<div class="campHd"><div>제련 대기 <b>${f.q.length} / 10</b> ${Object.entries(qc).map(([k, v]) => iconImg(k, 'fic') + NAMES[k] + ' ' + v).join(' · ') || '— 비어 있어요'}</div>
-    <div>땔감: 광석 1개당 ${iconImg('wood', 'fic')}나무 1개 · 가진 나무 <b>${P.inf ? '∞' : wood}</b></div>
+    <div>땔감: 광석 1개당 ${iconImg('wood', 'fic')}나무 1개 · 가진 나무 <b>${P.inf ? '∞' : wood}</b> <small>(가방+보관함)</small></div>
     <div class="campBtns"><button class="s g" data-fo="take"${out.length ? '' : ' disabled'}>완성된 주괴 꺼내기 ${out.map(([k, v]) => NAMES[k] + ' ' + v).join(', ')}</button></div></div>
-    <h4 class="creH">넣을 재료 고르기</h4>` + SMELT.map(([k, bar]) => { const h = P.inf ? 99 : (p.inv[k] || 0), mx = Math.min(h, room, wood);
+    <h4 class="creH">넣을 재료 고르기</h4>` + SMELT.map(([k, bar]) => { const h = P.inf ? 99 : haveN(k), mx = Math.min(h, room, wood);
       return `<div class="crow2"><div class="cI"><img src="${ICON[k]}" alt=""></div><div class="ct"><div class="cN"><b>${NAMES[k]}</b> → ${iconImg(bar, 'fic')}${NAMES[bar]}</div><div class="cS"><span>가진 개수 ${P.inf ? '∞' : h}</span></div></div>
         <div class="cB"><div class="seg">${[1, 5].map(n => `<button class="s g" data-fi="${k}" data-n="${n}"${mx >= n ? '' : ' disabled'}>+${n}</button>`).join('')}<button class="s g" data-fi="${k}" data-n="${mx}"${mx > 0 ? '' : ' disabled'}>최대 ${mx}</button></div></div></div>`; }).join('');
 }
@@ -5414,8 +5414,8 @@ stop('#furnUI', e => {
   if (e.target.closest('#furnClose')) { closeFurn(); return; }
   const t = e.target.closest('[data-fo]'); if (t && !t.disabled) { for (const [k, v] of Object.entries(f.out)) if (v > 0) { p.inv[k] = (p.inv[k] || 0) + v; float(f.x, f.y - 20, '+' + v + ' ' + NAMES[k], '#ffe36b'); } f.out = {}; renderFurn(); return; }
   const b = e.target.closest('[data-fi]'); if (!b || b.disabled) return;
-  const k = b.dataset.fi, bar = SMELT.find(x => x[0] === k)[1], n = Math.min(+b.dataset.n, 10 - f.q.length, P.inf ? 99 : (p.inv[k] || 0), P.inf ? 99 : (p.inv.wood || 0));
-  for (let i = 0; i < n; i++) { f.q.push(bar); if (!P.inf) { p.inv[k]--; p.inv.wood--; } }
+  const k = b.dataset.fi, bar = SMELT.find(x => x[0] === k)[1], n = Math.min(+b.dataset.n, 10 - f.q.length, P.inf ? 99 : haveN(k), P.inf ? 99 : haveN('wood'));
+  for (let i = 0; i < n; i++) f.q.push(bar); if (!P.inf && n > 0) { takeN(k, n); takeN('wood', n); }
   if (n > 0) { log(NAMES[k] + ' ' + n + '개를 화로에 넣었어요'); burst(f.x, f.y - 4, 6, ['#ffb030', '#e85020'], 40, 30); }
   renderFurn();
 });
