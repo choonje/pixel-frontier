@@ -1245,8 +1245,8 @@ const RECIPES = [
   {cat: '설치', id: 'barter', name: '물물 교환소', need: {wood: 20, stone: 15}, desc: '돌·나무를 잔뜩 올려 두면 영물이 철광석·구리 광석·섬유로 바꿔요', tier: 1},
   {cat: '설치', id: 'lumber', name: '벌목장', need: {wood: 10, stone: 8, iron: 2}, desc: '나무가 계속 자라는 곳 · 벌목 영물이 베요', tier: 2},
   {cat: '설치', id: 'quarry', name: '채석장', need: {wood: 12, stone: 6, iron: 2}, desc: '돌이 계속 나오는 곳 · 채굴 영물이 캐요', tier: 2},
-  {cat: '설치', id: 'stonecut', name: '석수 작업대', need: {wood: 8, stone: 16, iron: 2}, desc: '채굴 영물: 돌 → 다듬은 돌', tier: 4},
-  {cat: '설치', id: 'kiln', name: '옹기 가마', need: {brick: 14, clay: 10, stone: 6}, desc: '화덕 영물: 점토 → 옹기', tier: 5},
+  {cat: '설치', id: 'stonecut', name: '석수 작업대', need: {wood: 8, stone: 16, iron: 2}, desc: '채굴 영물: 돌 → 다듬은 돌', tier: 3},
+  {cat: '설치', id: 'kiln', name: '옹기 가마', need: {brick: 14, clay: 10, stone: 6}, desc: '화덕 영물: 점토 → 옹기', tier: 4},
   {cat: '설치', id: 'brewer', name: '술도가', need: {clay: 12, wood: 10, rice: 6}, desc: '농사 영물: 쌀 → 막걸리', tier: 5},
   {cat: '설치', id: 'saltpan', name: '염전 틀', need: {plank: 8, stone: 10}, desc: '관개 영물: 소금 생산', tier: 5},
   {cat: '설치', id: 'anvil', name: '대장간 모루', need: {iron: 12, cutstone: 6, plank: 4}, desc: '채굴 영물: 철 주괴 → 강철', tier: 5},
@@ -1254,7 +1254,7 @@ const RECIPES = [
   {cat: '수호', id: 'fountain', name: '용궁 분수', need: {"stone": 8, "yeouiju": 1, "orb": 1}, desc: '동료 작업 +10% · 조명'},
 ];
 /* ---------- 레벨 · 설계도 ---------- */
-const RLV = {barter: 2, lumber: 5, quarry: 6, hm9: 40, ar9: 42, bt9: 38, ch_dok: 10, ch_mul: 16, ch_san: 16, ch_dol: 22, bt4: 9, bt5: 9, hm1: 3, bt1: 3, hm2: 10, bt2: 11, hm3: 18, bt3: 26, hm4: 32, nest: 8, rod: 3, ar1: 6, ar2: 15, ar3: 24, ar4: 34, no_ok: 15, no_hobak: 15, no_sanho: 20, eunjangdo: 20, gangdo: 32, samjichang: 26, jcage: 18, okcage: 24, chcage: 30, yongcage: 36, loom: 15, sawpit: 15, stonecut: 16, kiln: 20, brewer: 20, saltpan: 21, anvil: 26, yakbang: 27, beehive: 4, coop: 5, wondumak: 6, cheongsa: 5, flowerwall: 4, silversword: 12, saingeom: 22, woldo: 13, ganggung: 14, pyeongon: 16, noebujeok: 17, jeongja: 5, mulle: 6, sosul: 4, cheugugi: 4, didil: 3, seonang: 4, jangdae: 3, haesigye: 6, hstat: 5, bench: 2, duiju: 2, camp: 5, arrows: 5, spear: 4, ironsword: 7, bow: 5, dclub: 9, bujeok: 10, well: 2, pyeong: 2, trough: 2, flower: 1, hay: 1, sign: 1, hive: 3, jangseung: 3, sotdae: 3, swing: 3, bfire: 3, chorong: 4, doltap: 4, aquarium: 5, luckytoad: 5, haestat: 6, fountain: 7, axe: 1, pick: 1, basket: 1, fence: 1, gate: 1, plot: 1,
+const RLV = {barter: 2, lumber: 5, quarry: 6, hm9: 40, ar9: 42, bt9: 38, ch_dok: 10, ch_mul: 16, ch_san: 16, ch_dol: 22, bt4: 9, bt5: 9, hm1: 3, bt1: 3, hm2: 10, bt2: 11, hm3: 18, bt3: 26, hm4: 32, nest: 8, rod: 3, ar1: 6, ar2: 15, ar3: 24, ar4: 34, no_ok: 15, no_hobak: 15, no_sanho: 20, eunjangdo: 20, gangdo: 32, samjichang: 26, jcage: 18, okcage: 24, chcage: 30, yongcage: 36, loom: 15, sawpit: 15, stonecut: 10, kiln: 15, brewer: 20, saltpan: 21, anvil: 20, yakbang: 27, beehive: 4, coop: 5, wondumak: 6, cheongsa: 5, flowerwall: 4, silversword: 12, saingeom: 22, woldo: 13, ganggung: 14, pyeongon: 16, noebujeok: 17, jeongja: 5, mulle: 6, sosul: 4, cheugugi: 4, didil: 3, seonang: 4, jangdae: 3, haesigye: 6, hstat: 5, bench: 2, duiju: 2, camp: 5, arrows: 5, spear: 4, ironsword: 7, bow: 5, dclub: 9, bujeok: 10, well: 2, pyeong: 2, trough: 2, flower: 1, hay: 1, sign: 1, hive: 3, jangseung: 3, sotdae: 3, swing: 3, bfire: 3, chorong: 4, doltap: 4, aquarium: 5, luckytoad: 5, haestat: 6, fountain: 7, axe: 1, pick: 1, basket: 1, fence: 1, gate: 1, plot: 1,
   scarecrow: 2, chest: 2, furnace: 2, wall: 2, path: 2, yo: 2, bangseok: 2, dotjari: 2,
   soban: 3, byeongpung: 3, jangdok: 3, bwall: 3, horong: 3, nanpot: 3, jokja: 3, cage: 8,
   pot: 4, axe2: 8, pick2: 8, can2: 8, sprinkler: 10,
