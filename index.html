@@ -4170,7 +4170,7 @@ function drawRes(r) {
     else if (r.kind === 'mush') blit(SPR.mush, r.x + sh, r.y + 2);
     else if (r.kind === 'grass') blit(SPR.grass, r.x + sh, r.y + 2);
     else if (r.kind === 'clay') { shadow(r.x, r.y + 1, 9); blit(SPR.clay, r.x + sh, r.y + 3); }
-    else if (r.kind === 'wild') { const I = SPR.ripeC[r.crop]; blit(I, r.x + sh, r.y + 3); if ((W.t * 1.4 + r.x * 0.1) % 3 < 0.45) { ctx.fillStyle = '#fffbd0'; const x = Math.round(r.x + 7), y = Math.round(r.y - 12); ctx.fillRect(x, y - 2, 1, 5); ctx.fillRect(x - 2, y, 5, 1); } }
+    else if (r.kind === 'wild') { const I = SPR.ripeC[r.crop]; if (G25.on) { ctx.save(); ctx.translate(r.x, r.y + 3); ctx.scale(0.62, 0.62); ctx.translate(-r.x, -(r.y + 3)); blit(I, r.x + sh, r.y + 3); ctx.restore(); } else blit(I, r.x + sh, r.y + 3); if ((W.t * 1.4 + r.x * 0.1) % 3 < 0.45) { ctx.fillStyle = '#fffbd0'; const x = Math.round(r.x + 7), y = Math.round(r.y - 12); ctx.fillRect(x, y - 2, 1, 5); ctx.fillRect(x - 2, y, 5, 1); } }
     return;
   }
   if (r.kind === 'tree') { if (!r.alive) return; if (CAP.on && g25Model('tree', r, r.bio ? SPR.btree[r.bio] : r.v % 3 === 1 ? (r.fruitN ? SPR.ftree[r.fk] : SPR.tree[3]) : SPR.tree[r.v % 3])) return; shadow(r.x, r.y + 1, 11); const pl = W.player, bh = pl.y < r.y - 2 && pl.y > r.y - 34 && Math.abs(pl.x - r.x) < 13; if (bh) ctx.globalAlpha = 0.55; blit(r.bio ? SPR.btree[r.bio] : r.v % 3 === 1 ? (r.fruitN ? SPR.ftree[r.fk] : SPR.tree[3]) : SPR.tree[r.v % 3], r.x + sh, r.y + 3); ctx.globalAlpha = 1; }
@@ -4361,7 +4361,7 @@ function drawCrop(pl) {
   const k = cropStage(pl), img = k === 3 ? SPR.ripeC[pl.crop || 'turnip'] : SPR.crop[k];
   const sway = k >= 1 && ((W.t * 0.9 + pl.x * 0.07) | 0) % 2;
   const bob = k === 3 && (W.t * 2 + pl.x) % 2 < 1 ? 1 : 0;
-  ctx.save(); ctx.translate(Math.round(pl.x), 0); if (sway) ctx.scale(-1, 1);
+  ctx.save(); ctx.translate(Math.round(pl.x), 0); if (G25.on) { ctx.translate(0, pl.y + 6); ctx.scale(0.62, 0.62); ctx.translate(0, -(pl.y + 6)); } if (sway) ctx.scale(-1, 1);
   ctx.drawImage(img, -Math.floor(img.width / 2), Math.round(pl.y + 6 - img.height - bob)); ctx.restore();
   if (pl.st === 1 && pl.wet <= 0) { const by = Math.round(pl.y - 16 + ((W.t * 2.5 | 0) % 2)), I = ICS.drop; ctx.globalAlpha = 0.9; ctx.drawImage(I, Math.round(pl.x + 4), by, 8, 8); ctx.globalAlpha = 1; }
   if (k === 3 && (W.t * 1.6 + pl.x * 0.13) % 3 < 0.5) { const x = Math.round(pl.x + 6), y = Math.round(pl.y - 14); ctx.fillStyle = '#fffbd0'; ctx.fillRect(x, y - 2, 1, 5); ctx.fillRect(x - 2, y, 5, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1); }
@@ -5065,9 +5065,9 @@ function g25Init() {
       fragmentShader: 'uniform sampler2D t; uniform vec2 res; uniform float time, dim; void main(){ vec2 uv = gl_FragCoord.xy / res; uv.x += sin(gl_FragCoord.y * .22 + time * 2.6) * 2.2 / res.x; vec4 c = texture2D(t, uv); float sp = pow(max(0., sin(gl_FragCoord.x * .05 + time * 1.3) * sin(gl_FragCoord.y * .09 - time * 1.7)), 12.) * .5; vec3 base = vec3(.32, .58, .86) * dim; gl_FragColor = vec4(mix(base, c.rgb * vec3(.75, .88, 1.) * dim, c.a * .55) + sp * dim, .42 + c.a * .25); }'});
     const wm = new THREE.Mesh(wmGeo, wmMat); wm.renderOrder = 3; wm.frustumCulled = false; scene.add(wm);
     const rU = {time: {value: 0}};
-    const tuC = mkC(16, (x) => { for (let i = 0; i < 16; i += 2) { const hh = 6 + Math.random() * 9 | 0; x.fillStyle = '#4a8a36'; x.fillRect(i, 16 - hh, 2, hh); x.fillStyle = '#8acc5a'; x.fillRect(i, 16 - hh, 1, hh - 2); x.fillStyle = '#c8f090'; x.fillRect(i, 16 - hh, 1, 1); } });
+    const tuC = mkC(16, (x) => { if (typeof TUFTS !== 'undefined') { rows2(x, -1, 8, TUFTS[0][0], TUFTS[0][1]); rows2(x, 6, 8, TUFTS[2][0], TUFTS[2][1]); rows2(x, 2, 6, TUFTS[1][0], TUFTS[1][1]); } });
     const tuT = new THREE.CanvasTexture(tuC); tuT.magFilter = tuT.minFilter = THREE.NearestFilter; tuT.generateMipmaps = false;
-    const tuG = new THREE.BufferGeometry(), TP = [], TU = [], TI = []; [0, Math.PI / 2.4].forEach((a, k) => { const c = Math.cos(a) * 5, s = Math.sin(a) * 5, v = k * 4; TP.push(-c, 0, -s, c, 0, s, c, 8, s, -c, 8, -s); TU.push(0, 1, 1, 1, 1, 0, 0, 0); TI.push(v, v + 1, v + 2, v, v + 2, v + 3); });
+    const tuG = new THREE.BufferGeometry(), TP = [], TU = [], TI = []; [0, Math.PI / 2.4].forEach((a, k) => { const c = Math.cos(a) * 8, s = Math.sin(a) * 8, v = k * 4; TP.push(-c, 0, -s, c, 0, s, c, 11, s, -c, 11, -s); TU.push(0, 1, 1, 1, 1, 0, 0, 0); TI.push(v, v + 1, v + 2, v, v + 2, v + 3); });
     tuG.setAttribute('position', new THREE.Float32BufferAttribute(TP, 3)); tuG.setAttribute('uv', new THREE.Float32BufferAttribute(TU, 2)); tuG.setIndex(TI); tuG.computeVertexNormals(); tuG.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const tuM = new THREE.MeshBasicMaterial({map: tuT, alphaTest: 0.5, side: THREE.DoubleSide});
     const tuU = {time: {value: 0}}; tuM.onBeforeCompile = sh => { sh.uniforms.time = tuU.time; sh.vertexShader = 'uniform float time;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(time * 2.2 + instanceMatrix[3].x * 0.05 + instanceMatrix[3].z * 0.03) * position.y * 0.14;'); };
@@ -5119,7 +5119,7 @@ function capDI(img, a1, a2, a3, a4, a5, a6, a7, a8) {
   const m = this.getTransform(), L = [g25Map(dx, dy, m), g25Map(dx + dw, dy, m), g25Map(dx + dw, dy + dh, m), g25Map(dx, dy + dh, m)];
   if (img._bg && CAP.ph === 'g' && !CAP.ov) { g25Terr(img); return; }
   const t = g25Tex(img, CAP.ph === 'g'), al = this.globalAlpha, tr = al < 0.98, gr = CAP.ph === 'g';
-  if (CAP.stv && !CAP.stx && G25_SM[CAP.stt] && CAP.stq && !tr && CAP.ph === 's') { CAP.stx = 1; try { G25_SM[CAP.stt](CAP.stq, CAP.stq.y * G25_ZS + 6, g25K(), g25PTx()); } catch (e) { console.warn(e); } return; }
+  if (CAP.stv && !CAP.stx && G25_SM[CAP.stt] && CAP.stq && !tr && CAP.ph === 's') { CAP.stx = 1; let kp; try { kp = G25_SM[CAP.stt](CAP.stq, CAP.stq.y * G25_ZS + 6, g25K(), g25PTx()); } catch (e) { console.warn(e); } if (kp !== 'keep') return; }
   if ((CAP.vol === img || (CAP.stv && !CAP.stx && img.width >= 20 && img.height >= 18 && G25_ROOF.test(CAP.stt || ''))) && !tr && !gr && sx === 0 && sw === img.width) { if (CAP.stv) { CAP.vt = CAP.stt || ''; CAP.stx = 1; } let F = g25Fold(img); if (F && CAP.stv && !F.box && !G25_ROOF.test(CAP.stt || '')) F = g25BoxI(img); if (F) { g25Vol(img, t, L, F); return; } }
   const rot = Math.abs(m.b) > 1e-4 || Math.abs(m.c) > 1e-4, dyn = img === (typeof RB !== 'undefined' && RB); if (dyn) t.needsUpdate = true;
   if (!gr && !tr && !rot && !dyn && CAP.ph === 's' && !CAP.stx && !g25Flat(img) && Math.abs(L[1][0] - L[0][0]) >= 6 && Math.abs(L[3][1] - L[0][1]) > 10) { g25Slab(img, t, L, sx / img.width, sy / img.height, (sx + sw) / img.width, (sy + sh) / img.height); return; }
@@ -5295,15 +5295,17 @@ function g25KB(T, x0, x1, y0, y1, z0, z1, us, noTop) { const g = g25TG(T), C = [
   if (!noTop) q([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], sx, sz); return g; }
 function g25Kit(kind, o) { const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, open = /jeongja|jonggak|mangru|gunmak/.test(kind), cho = /choga|tent|cabin|dwell|coop|dakjang/.test(kind), royal = /palace|hall|temple|cheonwang|sansingak|sindang|gwanyeok|jonggak|jeongja/.test(kind);
   const yb = Math.min(6, Hw * 0.18), W2 = wr - wl, D = z0 - zb;
+  if (!o.roofOnly) {
   g25KB(PT.stone, wl - 4, wr + 4, 0, yb, zb - 4, z0 + 5, 16);
   if (!open) { g25KB(PT.pla, wl + 1, wr - 1, yb, Hw, zb + 1, z0 - 1, 16, true); }
   const nP = Math.max(3, Math.round(W2 / 18) + 1), postT = royal ? PT.red : PT.wood;
   for (let i = 0; i < nP; i++) { const x = wl + 1.2 + i * (W2 - 2.4) / (nP - 1); for (const z of [z0 - 0.4, zb + 0.4]) g25KB(postT, x - 1.4, x + 1.4, yb, Hw, z - 1.4, z + 1.4, 8); }
   if (!open) for (let i = 0; i < nP - 1; i++) { const xa = wl + 1.2 + i * (W2 - 2.4) / (nP - 1) + 1.8, xb = wl + 1.2 + (i + 1) * (W2 - 2.4) / (nP - 1) - 1.8, ya = yb + (Hw - yb) * 0.18, yb2 = Hw - 2.6, g = g25TG(PT.hanji), C = [(xa + xb) / 2, (ya + yb2) / 2, z0 - 5];
     g25QV(g, [[xa, yb2, z0 - 0.4], [xb, yb2, z0 - 0.4], [xb, ya, z0 - 0.4], [xa, ya, z0 - 0.4]], [[0, 0], [(xb - xa) / 12, 0], [(xb - xa) / 12, (yb2 - ya) / 12], [0, (yb2 - ya) / 12]], C); }
+  }
   g25KB(royal ? PT.dan : PT.wood, wl - 1, wr + 1, Hw - 2.6, Hw, z0 - 1.6, z0 + 0.6, royal ? 8 : 16); g25KB(royal ? PT.dan : PT.wood, wl - 1, wr + 1, Hw - 2.6, Hw, zb - 0.6, zb + 1.6, royal ? 8 : 16);
   // 지붕
-  const eo = cho ? 5 : 8, rl = Math.min(o.rl, wl - eo), rr = Math.max(o.rr, wr + eo), zf = z0 + eo, zk = zb - eo, zr = (zf + zk) / 2, run = (zf - zk) / 2, Rh = Math.max(o.Rh, run * (cho ? 0.75 : 0.62)), yR = Hw + Rh, inn = Math.min((rr - rl) * 0.34, run * 0.92), a = rl + inn, b = rr - inn, up = cho ? 0 : royal ? 7 : 5;
+  const eo = o.eo || (cho ? 5 : 8), rl = Math.min(o.rl, wl - eo), rr = Math.max(o.rr, wr + eo), zf = z0 + eo, zk = zb - eo, zr = (zf + zk) / 2, run = (zf - zk) / 2, Rh = Math.max(o.Rh, run * (cho ? 0.75 : 0.62)), yR = Hw + Rh, inn = Math.min((rr - rl) * 0.34, run * 0.92), a = rl + inn, b = rr - inn, up = cho ? 0 : royal ? 7 : 5;
   if (!cho) { const nr = Math.round((rr - rl) / 4); for (let i = 0; i <= nr; i++) { const x = rl + 2 + i * (rr - rl - 4) / nr; g25KB(PT.wood, x - 0.6, x + 0.6, Hw - 0.2, Hw + 0.9, z0 - 1, zf - 1, 8); } }
   const fy = s => Hw + Rh * (cho ? 1 - Math.pow(1 - s, 1.9) : Math.pow(s, 1.65)), NS = cho ? 5 : 6, M = 8, RT = g25TG(cho ? PT.thatch : PT.tile), RC = [(rl + rr) / 2, Hw - 8, zr];
   const ring = s => { const xL = rl + (a - rl) * s, xR = rr + (b - rr) * s, zF = zf + (zr - zf) * s, zK = zk + (zr - zk) * s, y = fy(s) - (cho ? (1 - s) * (1 - s) * 2.5 : 0), S = [[[xL, zF], [xR, zF]], [[xR, zF], [xR, zK]], [[xR, zK], [xL, zK]], [[xL, zK], [xL, zF]]];
@@ -5338,6 +5340,34 @@ const G25_SM = {
     const T = g25TG(PT.tile), C = [x, 22, cz]; g25QV(T, [[x - 13, 30, cz], [x + 13, 30, cz], [x + 13, 25, cz + 8], [x - 13, 25, cz + 8]], [[0, 0], [2, 0], [2, 1], [0, 1]], C); g25QV(T, [[x + 13, 30, cz], [x - 13, 30, cz], [x - 13, 25, cz - 8], [x + 13, 25, cz - 8]], [[0, 0], [2, 0], [2, 1], [0, 1]], C);
     g25CBox(K, PX, x - 14, x + 14, cz - 1, cz + 1, 29.6, 31, [0.21, 0.23, 0.28]); g25Lathe(K, x + 3, cz, 14, [[1.6, 0], [2, 3.2]], [[0.5, 0.34, 0.18]], 8); g25AO(x, cz, 13, 11, 0.5); },
 };
+
+Object.assign(G25_SM, {
+  lantern(q, z, K, PT) { const x = q.x, cz = z - 4; g25KB(PT.wood, x - 0.9, x + 0.9, 0.1, 20, cz - 0.9, cz + 0.9, 8); g25KB(PT.wood, x - 0.9, x + 5, 19, 20.2, cz - 0.6, cz + 0.6, 8); g25Lathe(K, x + 4.2, cz, 11.5, [[2.2, 0], [2.6, 2], [2.6, 5], [2.2, 7]], [[0.8, 0.2, 0.15], [0.85, 0.24, 0.18], [0.25, 0.35, 0.75]], 10, [0.3, 0.2, 0.15]); g25AO(x, cz, 5, 4, 0.35); },
+  bfire(q, z, K, PT) { const x = q.x, cz = z - 5; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; g25Blob(K, x + Math.cos(a) * 6.5, 1.2, cz + Math.sin(a) * 5, 2, 1.6, 1.8, 2, 5, () => [0.5, 0.48, 0.45], i, 0.2); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI + 0.4, c = Math.cos(a) * 4.5, s = Math.sin(a) * 3.5; g25QV(K, [[x - c, 1.4, cz - s], [x + c, 1.4, cz + s], [x + c, 0.4, cz + s], [x - c, 0.4, cz - s]], [[0, 0], [0, 0], [0, 0], [0, 0]], [x, -3, cz], null, [0.42, 0.26, 0.12]); } G25.fireL.push([x, cz + 2]); g25AO(x, cz, 9, 7, 0.4); return 'keep'; },
+  anvil(q, z, K, PT) { const x = q.x, cz = z - 7; g25KB(PT.wood, x - 5, x + 5, 0.1, 6, cz - 4, cz + 4, 8); g25CBox(K, PX, x - 3, x + 3, 6, 9, cz - 2, cz + 2, [0.28, 0.29, 0.33]); g25CBox(K, PX, x - 7, x + 6, 9, 11.2, cz - 2.6, cz + 2.6, [0.34, 0.35, 0.4]); g25CBox(K, PX, x + 6, x + 9, 9.6, 10.8, cz - 1.4, cz + 1.4, [0.34, 0.35, 0.4]);
+    g25KB(PT.stone, x + 8, x + 16, 0.1, 9, cz - 4, cz + 4, 12); g25CBox(K, PX, x + 9.5, x + 14.5, 9, 9.8, cz - 2.5, cz + 2.5, [1, 0.5, 0.15]); g25AO(x + 4, cz, 14, 7, 0.45); },
+  loom(q, z, K, PT) { const x = q.x, cz = z - 8; for (const s of [-1, 1]) for (const dz of [-5, 5]) g25KB(PT.wood, x + s * 12 - 1, x + s * 12 + 1, 0.1, 20, cz + dz - 1, cz + dz + 1, 8); for (const y of [6, 19]) g25KB(PT.wood, x - 13, x + 13, y, y + 1.6, cz - 5.8, cz + 5.8, 8);
+    g25CBox(K, PX, x - 10, x + 10, 7.6, 18.4, cz - 0.3, cz + 0.3, [0.92, 0.88, 0.78]); g25CBox(K, PX, x - 10, x + 10, 8, 8.6, cz + 0.3, cz + 4, [0.85, 0.8, 0.7]); g25AO(x, cz, 15, 8, 0.4); },
+  kiln(q, z, K, PT) { const x = q.x, cz = z - 10, br = [[0.62, 0.32, 0.2], [0.55, 0.28, 0.18], [0.5, 0.26, 0.16], [0.45, 0.24, 0.14]]; for (let i = 0; i < 4; i++) g25Lathe(K, x - 9 + i * 6, cz + 2 - i * 3, 0.1, [[7, 0], [6.6, 4], [5, 8], [2.6, 10.5], [0.5, 11]], br, 10);
+    g25Lathe(K, x + 12, cz - 9, 0.1, [[2.2, 0], [2, 18]], [[0.4, 0.22, 0.14]], 8); const on = (q.pq || 0) > 0; g25CBox(K, PX, x - 12, x - 7, 0.5, 5, cz + 6, cz + 7.5, on ? [1, 0.55, 0.15] : [0.1, 0.08, 0.08]); if (on) G25.fireL.push([x - 9, cz + 10]); g25AO(x, cz - 3, 20, 10, 0.5); },
+  sawpit(q, z, K, PT) { const x = q.x, cz = z - 7; for (const s of [-1, 1]) { g25KB(PT.wood, x + s * 11 - 1, x + s * 11 + 1, 0.1, 9, cz - 4, cz - 2, 8); g25KB(PT.wood, x + s * 11 - 1, x + s * 11 + 1, 0.1, 9, cz + 2, cz + 4, 8); }
+    g25Lathe(K, x, cz, 9, [[0, 0]], [[0, 0, 0]], 4); { const L2 = 32, r = 3.4; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, b = (k + 1) / 8 * Math.PI * 2, P = (an, xx) => [xx, 12 + Math.sin(an) * r, cz + Math.cos(an) * r]; g25QV(K, [P(a, x - L2 / 2), P(b, x - L2 / 2), P(b, x + L2 / 2), P(a, x + L2 / 2)], [[0, 0], [0, 0], [0, 0], [0, 0]], [x, 12, cz], null, k % 2 ? [0.55, 0.36, 0.2] : [0.5, 0.33, 0.18]); }
+      for (const ex of [x - L2 / 2, x + L2 / 2]) g25Lathe(K, ex, cz, 0, [[0, 0]], [[0, 0, 0]], 4); } g25CBox(K, PX, x + 3, x + 4, 4, 22, cz - 0.2, cz + 0.2, [0.7, 0.72, 0.76]); g25AO(x, cz, 18, 7, 0.45); },
+  stonecut(q, z, K, PT) { const x = q.x, cz = z - 7; g25KB(PT.stone, x - 12, x - 2, 0.1, 8, cz - 5, cz + 4, 10); g25KB(PT.stone, x, x + 8, 0.1, 5, cz - 3, cz + 4, 10); g25KB(PT.stone, x + 1, x + 6, 5, 9, cz - 2, cz + 3, 10); g25KB(PT.wood, x + 10, x + 14, 0.1, 7, cz - 3, cz + 3, 8);
+    g25CBox(K, PX, x + 9, x + 15, 7, 8.2, cz - 0.5, cz + 0.5, [0.45, 0.3, 0.16]); g25CBox(K, PX, x + 8, x + 10, 6.8, 9.6, cz - 1.2, cz + 1.2, [0.4, 0.42, 0.46]); g25AO(x, cz, 16, 8, 0.45); },
+  saltpan(q, z, K, PT) { const x = q.x, cz = z - 7; g25KB(PT.wood, x - 14, x + 14, 0.1, 2.6, cz - 8, cz + 8, 10); g25CBox(K, PX, x - 12.5, x + 12.5, 2.6, 2.9, cz - 6.5, cz + 6.5, (q.pq || 0) > 0 ? [0.4, 0.62, 0.82] : [0.94, 0.94, 0.96]); g25AO(x, cz, 16, 10, 0.4); },
+  trough(q, z, K, PT) { const x = q.x, cz = z - 4; g25KB(PT.wood, x - 14, x + 14, 0.1, 5, cz - 4, cz + 4, 10); g25CBox(K, PX, x - 12.5, x + 12.5, 4.6, 5.1, cz - 2.6, cz + 2.6, [0.85, 0.75, 0.4]); g25AO(x, cz, 16, 6, 0.4); },
+  brewer(q, z, K, PT) { const x = q.x, cz = z - 7; g25KB(PT.wood, x - 12, x + 12, 0.1, 3, cz - 6, cz + 6, 10); const pal = [[0.42, 0.22, 0.12], [0.5, 0.27, 0.14], [0.58, 0.32, 0.17]]; g25Jar(K, x - 6, cz, 3, 5.2, 11, pal); g25Jar(K, x + 6, cz, 3, 5.6, 12, pal); g25AO(x, cz, 14, 8, 0.45); },
+  barter(q, z, K, PT) { const x = q.x, cz = z - 8; g25KB(PT.wood, x - 16, x + 16, 0.1, 9, cz - 4, cz + 4, 10); for (const s of [-1, 1]) g25KB(PT.wood, x + s * 15 - 1, x + s * 15 + 1, 0.1, 24, cz - 7, cz - 5, 8); g25KB(PT.wood, x - 17, x + 17, 23, 25, cz - 9, cz - 3, 8);
+    g25CBox(K, PX, x - 13, x - 5, 9, 12, cz - 3, cz + 3, [0.6, 0.6, 0.62]); g25CBox(K, PX, x + 4, x + 12, 9, 11, cz - 3, cz + 3, [0.55, 0.42, 0.3]); g25CBox(K, PX, x - 0.5, x + 0.5, 9, 18, cz - 0.5, cz + 0.5, [0.5, 0.34, 0.18]); g25CBox(K, PX, x - 6, x + 6, 17.5, 18.3, cz - 0.4, cz + 0.4, [0.75, 0.6, 0.25]); g25AO(x, cz, 19, 8, 0.45); },
+});
+for (const k of ['armory', 'gourdshop', 'decoshop']) G25_SM[k] = function (q, z, K, PT) { const x = q.x, cz = z - 10, lv = q.lv || 1, W2 = 30 + lv * 2;
+  g25KB(PT.stone, x - W2 / 2 - 2, x + W2 / 2 + 2, 0.1, 3, cz - 9, cz + 8, 12); g25KB(PT.wood, x - W2 / 2, x + W2 / 2, 3, 10, cz + 2, cz + 6, 10);
+  for (const s of [-1, 1]) for (const dz of [-7, 6]) g25KB(lv >= 4 ? PT.red : PT.wood, x + s * (W2 / 2 - 1) - 1.2, x + s * (W2 / 2 - 1) + 1.2, 3, 18, cz + dz - 1.2, cz + dz + 1.2, 8);
+  const cols = k === 'armory' ? [[0.6, 0.62, 0.68], [0.5, 0.35, 0.2], [0.7, 0.72, 0.78]] : k === 'gourdshop' ? [[0.85, 0.7, 0.3], [0.7, 0.55, 0.2], [0.55, 0.75, 0.35]] : [[0.85, 0.35, 0.4], [0.35, 0.55, 0.85], [0.95, 0.8, 0.3]];
+  for (let i = 0; i < 5; i++) { const gx = x - W2 / 2 + 4 + i * (W2 - 8) / 4; if (k === 'gourdshop') g25Blob(K, gx, 12.5, cz + 4, 2.4, 2.6, 2.4, 3, 6, () => cols[i % 3], i, 0.1); else g25CBox(K, PX, gx - 1.8, gx + 1.8, 10, 12 + (i % 3) * 1.5, cz + 2.8, cz + 5, cols[i % 3]); }
+  g25Kit(lv >= 3 ? 'jeongja' : 'jonggak_s', {img: null, wl: x - W2 / 2, wr: x + W2 / 2, rl: x - W2 / 2 - 3, rr: x + W2 / 2 + 3, z0: cz + 7.5, zb: cz - 8.5, Hw: 18, Rh: 5, D: 16, ov: 3, X: null, roofOnly: 1, eo: 4}); };
 // --- 3D 모형: 담장·울타리·장독·나무·바위·산을 실제 입체로 ---
 const g25H = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const G25_PAL = new Map();
@@ -5470,8 +5500,9 @@ function g25Water(p) { const key = Math.round(cam.x / 8) + ',' + Math.round(cam.
   const geo = G25.wm.geometry; geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setIndex(I); geo.computeBoundingSphere(); }
 function g25Grass(p) { const key = Math.round(p.x / 48) + ',' + Math.round(p.y / 48); if (G25.tuKey === key) return; G25.tuKey = key; const T = TILE, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S3 = new THREE.Vector3(), V3 = new THREE.Vector3(); let n = 0;
   const tx0 = Math.floor((p.x - 380) / T), tx1 = Math.floor((p.x + 380) / T), ty0 = Math.floor((p.y - 360) / T), ty1 = Math.floor((p.y + 170) / T);
-  for (let ty = ty0; ty <= ty1 && n < 1400; ty++) for (let tx = tx0; tx <= tx1 && n < 1400; tx++) { const h = g25H(tx * 1.7, ty * 2.3); if (h > 0.34) continue; const x = tx * T + 3 + g25H(ty, tx) * 10, y = ty * T + 3 + g25H(tx + 9, ty) * 10, m = mAt(x, y); if (m) continue; if (typeof sAt === 'function' && sAt(tx, ty)) continue;
-    const rg = regionOf(x, y); if (rg === 'snow' || rg === 'beach' || rg === 'oreum') continue; const sc = 0.7 + g25H(tx + 3, ty + 5) * 0.7; E.set(0, g25H(tx, ty + 7) * 3, 0); Q.setFromEuler(E); M4.compose(V3.set(x, 0, y * G25_ZS), Q, S3.set(sc * 0.95, sc * 0.9, sc * 0.95)); G25.tuf.setMatrixAt(n++, M4); }
+  for (let ty = ty0; ty <= ty1 && n < 1400; ty++) for (let tx = tx0; tx <= tx1 && n < 1400; tx++) { const tall = mAt(tx * T + 8, ty * T + 8) & 16, k = tall ? 3 : (g25H(tx * 1.7, ty * 2.3) < 0.18 ? 1 : 0);
+    for (let q = 0; q < k; q++) { const x = tx * T + 2 + g25H(ty + q * 5, tx) * 12, y = ty * T + 2 + g25H(tx + 9, ty + q * 3) * 12, m = mAt(x, y); if (m & ~16) continue; if (!tall && typeof sAt === 'function' && sAt(tx, ty)) continue;
+      if (!tall) { const rg = regionOf(x, y); if (rg === 'snow' || rg === 'beach' || rg === 'oreum') continue; } const sc = (tall ? 1.05 : 0.7) * (0.85 + g25H(tx + 3 + q, ty + 5) * 0.3); E.set(0, g25H(tx + q, ty + 7) * 3, 0); Q.setFromEuler(E); M4.compose(V3.set(x, 0, y * G25_ZS), Q, S3.set(sc, sc, sc)); G25.tuf.setMatrixAt(n++, M4); } }
   G25.tuf.count = n; G25.tuf.instanceMatrix.needsUpdate = true; }
 // 지형: 땅 조각을 격자로 만들어 물가는 움푹 파이게
 function g25Terr(img) { let m = G25.terr.get(img); const [x0, y0] = img._bg;
@@ -5961,7 +5992,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + tg('g25', '2.5D 그래픽 (시험판)') + (OPT.g25 ? tg('g25b', '위아래 흐림 (2.5D)') + tg('g25r', '물 반사 (2.5D)') + tg('g25n', '도트 입체 음영 (2.5D)') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.06-1909';
+const APP_VER = '2026.12.06-1914';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
