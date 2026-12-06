@@ -4155,7 +4155,7 @@ function bgChunk(ci, cj) {
     if (x % 7 === 0) P1(x, y0 + 2, '#6a4a2a');
   }
   b.restore();
-  const e = {c: cv, t: bgTick}; bgCache.set(ci + ',' + cj, e); return e;
+  cv._bg = [x0, y0]; const e = {c: cv, t: bgTick}; bgCache.set(ci + ',' + cj, e); return e;
 }
 
 /* 그리기 함수 */
@@ -5062,17 +5062,17 @@ function g25Init() {
     const rtR = new THREE.WebGLRenderTarget(16, 16, {depthBuffer: true}); rtR.texture.minFilter = rtR.texture.magFilter = THREE.LinearFilter; const rScene = new THREE.Scene(); R3.setClearColor(0x000000, 0);
     const wmGeo = new THREE.BufferGeometry(), wmMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {t: {value: rtR.texture}, res: {value: new THREE.Vector2(1, 1)}, time: {value: 0}, dim: {value: 1}},
       vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform sampler2D t; uniform vec2 res; uniform float time, dim; void main(){ vec2 uv = gl_FragCoord.xy / res; uv.x += sin(gl_FragCoord.y * .22 + time * 2.6) * 2.2 / res.x; vec4 c = texture2D(t, uv); float a = c.a * .5; gl_FragColor = vec4(c.rgb * vec3(.7, .85, 1.) * dim, a); }'});
+      fragmentShader: 'uniform sampler2D t; uniform vec2 res; uniform float time, dim; void main(){ vec2 uv = gl_FragCoord.xy / res; uv.x += sin(gl_FragCoord.y * .22 + time * 2.6) * 2.2 / res.x; vec4 c = texture2D(t, uv); float sp = pow(max(0., sin(gl_FragCoord.x * .05 + time * 1.3) * sin(gl_FragCoord.y * .09 - time * 1.7)), 12.) * .5; vec3 base = vec3(.32, .58, .86) * dim; gl_FragColor = vec4(mix(base, c.rgb * vec3(.75, .88, 1.) * dim, c.a * .55) + sp * dim, .42 + c.a * .25); }'});
     const wm = new THREE.Mesh(wmGeo, wmMat); wm.renderOrder = 3; wm.frustumCulled = false; scene.add(wm);
     const rU = {time: {value: 0}};
     const tuC = mkC(16, (x) => { for (let i = 0; i < 16; i += 2) { const hh = 6 + Math.random() * 9 | 0; x.fillStyle = '#4a8a36'; x.fillRect(i, 16 - hh, 2, hh); x.fillStyle = '#8acc5a'; x.fillRect(i, 16 - hh, 1, hh - 2); x.fillStyle = '#c8f090'; x.fillRect(i, 16 - hh, 1, 1); } });
     const tuT = new THREE.CanvasTexture(tuC); tuT.magFilter = tuT.minFilter = THREE.NearestFilter; tuT.generateMipmaps = false;
     const tuG = new THREE.BufferGeometry(), TP = [], TU = [], TI = []; [0, Math.PI / 2.4].forEach((a, k) => { const c = Math.cos(a) * 5, s = Math.sin(a) * 5, v = k * 4; TP.push(-c, 0, -s, c, 0, s, c, 8, s, -c, 8, -s); TU.push(0, 1, 1, 1, 1, 0, 0, 0); TI.push(v, v + 1, v + 2, v, v + 2, v + 3); });
     tuG.setAttribute('position', new THREE.Float32BufferAttribute(TP, 3)); tuG.setAttribute('uv', new THREE.Float32BufferAttribute(TU, 2)); tuG.setIndex(TI); tuG.computeVertexNormals(); tuG.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-    const tuM = new THREE.MeshLambertMaterial({map: tuT, alphaTest: 0.5, side: THREE.DoubleSide});
+    const tuM = new THREE.MeshBasicMaterial({map: tuT, alphaTest: 0.5, side: THREE.DoubleSide});
     const tuU = {time: {value: 0}}; tuM.onBeforeCompile = sh => { sh.uniforms.time = tuU.time; sh.vertexShader = 'uniform float time;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(time * 2.2 + instanceMatrix[3].x * 0.05 + instanceMatrix[3].z * 0.03) * position.y * 0.14;'); };
     const tuf = new THREE.InstancedMesh(tuG, tuM, 1400); tuf.count = 0; tuf.frustumCulled = false; tuf.receiveShadow = false; scene.add(tuf);
-    Object.assign(G25, {gl, R3, scene, camera, hemi, amb, sun, PL, rt, pScene, pCam, pMat, groups: new Map(), tex: new Map(), nm: new Map(), aoT, smoke, chim: [], wm, wmKey: '', rtR, rScene, tuf, tuU, tuKey: '', rU, refl: new Map(), ready: true});
+    Object.assign(G25, {gl, R3, scene, camera, hemi, amb, sun, PL, rt, pScene, pCam, pMat, groups: new Map(), tex: new Map(), nm: new Map(), aoT, smoke, chim: [], wm, wmKey: '', rtR, rScene, tuf, tuU, tuKey: '', terr: new Map(), fr: 0, rU, refl: new Map(), ready: true});
     return true;
   } catch (e) { console.warn('g25', e); G25.fail = true; return false; }
 }
@@ -5117,7 +5117,9 @@ function capDI(img, a1, a2, a3, a4, a5, a6, a7, a8) {
   if (!img || !img.width) return; let sx = 0, sy = 0, sw = img.width, sh = img.height, dx, dy, dw, dh;
   if (a5 !== undefined) { sx = a1; sy = a2; sw = a3; sh = a4; dx = a5; dy = a6; dw = a7; dh = a8; } else if (a3 !== undefined) { dx = a1; dy = a2; dw = a3; dh = a4; } else { dx = a1; dy = a2; dw = sw; dh = sh; }
   const m = this.getTransform(), L = [g25Map(dx, dy, m), g25Map(dx + dw, dy, m), g25Map(dx + dw, dy + dh, m), g25Map(dx, dy + dh, m)];
+  if (img._bg && CAP.ph === 'g' && !CAP.ov) { g25Terr(img); return; }
   const t = g25Tex(img, CAP.ph === 'g'), al = this.globalAlpha, tr = al < 0.98, gr = CAP.ph === 'g';
+  if (CAP.stv && !CAP.stx && G25_SM[CAP.stt] && CAP.stq && !tr && CAP.ph === 's') { CAP.stx = 1; try { G25_SM[CAP.stt](CAP.stq, CAP.stq.y * G25_ZS + 6, g25K(), g25PTx()); } catch (e) { console.warn(e); } return; }
   if ((CAP.vol === img || (CAP.stv && !CAP.stx && img.width >= 20 && img.height >= 18 && G25_ROOF.test(CAP.stt || ''))) && !tr && !gr && sx === 0 && sw === img.width) { if (CAP.stv) { CAP.vt = CAP.stt || ''; CAP.stx = 1; } let F = g25Fold(img); if (F && CAP.stv && !F.box && !G25_ROOF.test(CAP.stt || '')) F = g25BoxI(img); if (F) { g25Vol(img, t, L, F); return; } }
   const rot = Math.abs(m.b) > 1e-4 || Math.abs(m.c) > 1e-4, dyn = img === (typeof RB !== 'undefined' && RB); if (dyn) t.needsUpdate = true;
   if (!gr && !tr && !rot && !dyn && CAP.ph === 's' && !CAP.stx && !g25Flat(img) && Math.abs(L[1][0] - L[0][0]) >= 6 && Math.abs(L[3][1] - L[0][1]) > 10) { g25Slab(img, t, L, sx / img.width, sy / img.height, (sx + sw) / img.width, (sy + sh) / img.height); return; }
@@ -5196,7 +5198,7 @@ function g25Slab(img, t, L, u0, v0, u1, v1) {
   if (hh > 8) g25AO((L[0][0] + L[1][0]) / 2, z - 2, Math.max(4, w * 0.4), Math.max(3, w * 0.25 + 2), Math.min(0.45, 0.22 + hh / 160)); }
 
 // --- 건물 입체화: 스프라이트를 벽(앞·옆·뒤)과 우진각 지붕으로 접어 올림 ---
-const G25_VOL = /^(seongH|dolwall|budo|pagoda|deungdae|palace|hall|giwa|choga|dwell|jeongja|sindang|gwanyeok|cabin|cheonwang|iljumun|sansingak|jonggak|temple|seongmun|mangru|gunmak|cheongsa|heungbu|ygmun|dakjang|tent)$/;
+const G25_VOL = /^(seongH|dolwall|budo|pagoda|deungdae|palace|hall|giwa|choga|jeongja|sindang|gwanyeok|cabin|cheonwang|iljumun|sansingak|jonggak|temple|seongmun|mangru|gunmak|cheongsa|heungbu|ygmun|dakjang|tent)$/;
 const G25_FOLD = new Map(), G25_ROOF = /^(yakbang|coop|wondumak|sosul|jeongja|seonang|camp)$/, G25_BI = new Map();
 function g25BoxI(img) { let r = G25_BI.get(img); if (r) return r; const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); _cDI.call(x, img, 0, 0); const d = x.getImageData(0, 0, w, h).data; let top = h, l = w, rr = -1;
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 127) { top = Math.min(top, y); l = Math.min(l, i); rr = Math.max(rr, i); } r = {box: 1, top, l, r: rr + 1}; G25_BI.set(img, r); return r; }
@@ -5273,7 +5275,7 @@ function s2w(vx, vy) { const z = zk() / S; if (!G25.on || !G25.camera) return [v
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(vx / VW * 2 - 1, -(vy / VH * 2 - 1)); ray.setFromCamera(nd, G25.camera); const o = ray.ray.origin, d = ray.ray.direction, h = 8, t = (h - o.y) / d.y; return [o.x + d.x * t, (o.z + d.z * t) / G25_ZS + 6]; }
 
 // ===== 집 짓기 도구: 기단·회벽·기둥·창호·서까래·곡면 지붕을 실제 부재로 =====
-const G25_KIT = /^(choga|giwa|tent|heungbu|cabin|dwell|palace|hall|temple|cheonwang|sansingak|jonggak|sindang|gwanyeok|jeongja|mangru|gunmak|cheongsa|dakjang|yakbang|coop|seonang)$/;
+const G25_KIT = /^(choga|giwa|tent|heungbu|cabin|palace|hall|temple|cheonwang|sansingak|jonggak|sindang|gwanyeok|jeongja|mangru|gunmak|cheongsa|dakjang|yakbang|coop|seonang)$/;
 let G25_PT = null;
 function g25PTx() { if (G25_PT) return G25_PT; const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); c._rep = 1; return c; }, P = (x, a, b, c) => { x.fillStyle = c; x.fillRect(a, b, 1, 1); }, rn = (a, b) => g25H(a * 3.1, b * 1.7);
   G25_PT = {
@@ -5321,6 +5323,21 @@ function g25Kit(kind, o) { const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, op
   if (/choga|giwa|dwell|cabin|tent|heungbu/.test(kind)) { G25.chim.push([rl + (rr - rl) * 0.28, yR + 2, zr]); if (nightAlpha() > 0.1) g25Glow((wl + wr) / 2, z0 + 8, 18, Math.min(1, nightAlpha() / 0.6) * 0.75); }
   const hj = G25.groups.get('v' + g25Tex(PT.hanji)._uid); if (hj) { const nt = Math.min(1, nightAlpha() / 0.6), m = hj.mesh.material; if (!m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; } m.emissive.setRGB(1 * nt, 0.62 * nt, 0.28 * nt); }
 }
+
+// ===== 설치물 3D 모형 =====
+const G25_SM = {
+  chest(q, z, K, PT) { const x = q.x, lv = q.lv || 1, w = 13, d = 9, h = 7.5; g25KB(PT.wood, x - w / 2, x + w / 2, 0.1, h, z - d, z, 8); g25KB(PT.wood, x - w / 2 - 0.4, x + w / 2 + 0.4, h, h + 3, z - d - 0.4, z + 0.4, 8);
+    const band = lv >= 3 ? [0.85, 0.7, 0.25] : [0.22, 0.22, 0.26]; for (const bx of [x - w / 2 + 2, x + w / 2 - 2]) g25CBox(K, PX, bx - 0.7, bx + 0.7, z - d - 0.5, z + 0.5, 0.1, h + 3.2, band); g25CBox(K, PX, x - 1.3, x + 1.3, z - 0.2, z + 0.7, h - 2.2, h + 1, [0.95, 0.78, 0.2]); g25AO(x, z - d / 2, w / 2 + 3, d / 2 + 3, 0.45); },
+  bench(q, z, K, PT) { const x = q.x, w = 30, d = 14, h = 11; g25KB(PT.wood, x - w / 2, x + w / 2, h - 2.6, h, z - d, z, 10); for (const [a, b] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const lx = x + a * (w / 2 - 2), lz = z - 1.5 - b * (d - 3); g25KB(PT.wood, lx - 1.3, lx + 1.3, 0.1, h - 2.6, lz - 1.3, lz + 1.3, 8); }
+    g25KB(PT.wood, x - w / 2 + 2, x + w / 2 - 2, 3, 4.4, z - d + 2, z - 2, 10); g25CBox(K, PX, x - 9, x - 3, z - 9, z - 7.5, h, h + 1.2, [0.6, 0.62, 0.66]); g25CBox(K, PX, x - 4, x - 2.6, z - 10, z - 4, h, h + 1, [0.45, 0.3, 0.16]); g25CBox(K, PX, x + 4, x + 10, z - 6, z - 3, h, h + 2.4, [0.72, 0.56, 0.32]); g25CBox(K, PX, x + 6, x + 7, z - 11, z - 6, h, h + 4, [0.5, 0.34, 0.18]);
+    g25AO(x, z - d / 2, w / 2 + 4, d / 2 + 4, 0.5); },
+  furnace(q, z, K, PT) { const x = q.x, cz = z - 6; g25KB(PT.stone, x - 8, x + 8, 0.1, 6, cz - 7, cz + 7, 12); g25Lathe(K, x, cz, 6, [[8, 0], [7.6, 4], [6, 8], [3.4, 11], [2.2, 12]], [[0.55, 0.52, 0.48], [0.5, 0.47, 0.44], [0.46, 0.43, 0.4], [0.4, 0.38, 0.36]], 12);
+    g25Lathe(K, x + 2, cz - 1, 17, [[2, 0], [1.8, 7]], [[0.36, 0.34, 0.33]], 8); const on = q.q && q.q.length; g25CBox(K, PX, x - 3, x + 3, cz + 6.2, cz + 7.6, 1.5, 6.5, on ? [1, 0.55, 0.15] : [0.12, 0.1, 0.1]); if (on) G25.fireL.push([x, cz + 9]); g25AO(x, cz, 11, 9, 0.5); },
+  well(q, z, K, PT) { const x = q.x, cz = z - 8, st = [[0.62, 0.6, 0.56], [0.55, 0.53, 0.5], [0.7, 0.68, 0.64]]; g25Lathe(K, x, cz, 0.1, [[9, 0], [9, 7], [9.4, 8.2], [7.6, 8.2], [7.6, 1]], st, 14); g25Lathe(K, x, cz, 4, [[7.6, 0], [7.6, 0.1]], [[0.2, 0.4, 0.65]], 14, [0.22, 0.45, 0.72]);
+    for (const s of [-1, 1]) g25KB(PT.wood, x + s * 9.5 - 1, x + s * 9.5 + 1, 0.1, 24, cz - 1, cz + 1, 8); g25KB(PT.wood, x - 11, x + 11, 22, 23.4, cz - 0.8, cz + 0.8, 8);
+    const T = g25TG(PT.tile), C = [x, 22, cz]; g25QV(T, [[x - 13, 30, cz], [x + 13, 30, cz], [x + 13, 25, cz + 8], [x - 13, 25, cz + 8]], [[0, 0], [2, 0], [2, 1], [0, 1]], C); g25QV(T, [[x + 13, 30, cz], [x - 13, 30, cz], [x - 13, 25, cz - 8], [x + 13, 25, cz - 8]], [[0, 0], [2, 0], [2, 1], [0, 1]], C);
+    g25CBox(K, PX, x - 14, x + 14, cz - 1, cz + 1, 29.6, 31, [0.21, 0.23, 0.28]); g25Lathe(K, x + 3, cz, 14, [[1.6, 0], [2, 3.2]], [[0.5, 0.34, 0.18]], 8); g25AO(x, cz, 13, 11, 0.5); },
+};
 // --- 3D 모형: 담장·울타리·장독·나무·바위·산을 실제 입체로 ---
 const g25H = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const G25_PAL = new Map();
@@ -5437,32 +5454,44 @@ function g25WallT(q, ghost) { const bw = q.type === 'bwall', img = bw ? SPR.bric
 
 // 건물/설치물이 아닌 2D 그림 호출을 모형으로 바꾸는 진입점
 function g25Model(kind, o, img) { if (!CAP.on) return false; CAP.ph = 's';
-  try { if (kind === 'bld') { if (G25_WALL[G25_WV[o.type] || o.type]) return g25Wall(o); if (o.type === 'jangdokdae') return g25Jangdok(o, img); return false; }
+  try { if (kind === 'bld') { if (G25_WALL[G25_WV[o.type] || o.type]) return g25Wall(o); if (o.type === 'jangdokdae') return g25Jangdok(o, img); if (o.type === 'dwell' || o.type === 'well') { G25_SM.well({x: o.x, y: o.y}, o.y * G25_ZS + 6, g25K(), g25PTx()); return true; } return false; }
     if (kind === 'fence') return g25FenceT(o, img); if (kind === 'wallT') return g25WallT(o, img); } catch (e) { console.warn('g25m', e); }
   return false; }
 
 function g25Begin(k, e, f) { Object.assign(CAP, {on: true, ph: 'g', A: 0, seq: 0, ls: 0, k, e, f}); for (const g of G25.groups.values()) g.n = 0;
-  G25_TX.length = 0; G25.chim.length = 0; G25.ovs = []; CAP.ov = null; CAP.stx = 0; ctx.drawImage = capDI; ctx.fillRect = capFR; ctx.fillText = capFT; ctx.strokeText = capNo; ctx.fill = capNo; ctx.stroke = capNo; }
+  G25.fr++; G25.fireL = []; G25_TX.length = 0; G25.chim.length = 0; G25.ovs = []; CAP.ov = null; CAP.stx = 0; ctx.drawImage = capDI; ctx.fillRect = capFR; ctx.fillText = capFT; ctx.strokeText = capNo; ctx.fill = capNo; ctx.stroke = capNo; }
 function g25Anchor(A) { if (A === null) { CAP.ph = 'p'; CAP.ls = 0; return; } CAP.ph = A < -1e8 ? 'g' : 's'; CAP.A = A > 1e8 ? CAP.A : A; CAP.ls = 0; }
 function g25Refl(g) { if (g.refl || g.gr || !/^[xvtk]/.test(g.key) || /a$/.test(g.key)) return; const src = g.mesh.material;
   const m = new THREE.MeshBasicMaterial({map: src.map, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: !!src.vertexColors});
   const r = new THREE.Mesh(g.geo, m); r.scale.y = -1; r.frustumCulled = false; G25.rScene.add(r); g.refl = r; }
 function g25Water(p) { const key = Math.round(cam.x / 8) + ',' + Math.round(cam.y / 8); if (G25.wmKey === key) return; G25.wmKey = key;
   const x0 = Math.floor((p.x - 420) / 8) * 8, x1 = p.x + 420, y0 = Math.floor((p.y - 380) / 8) * 8, y1 = p.y + 260, P = [], I = [];
-  for (let y = y0; y < y1; y += 8) { let run = -1; for (let x = x0; x <= x1 + 8; x += 8) { const w = x <= x1 && (mAt(x + 4, y + 4) & 1) && !(mAt(x + 4, y + 4) & 32); if (w && run < 0) run = x; if (!w && run >= 0) { const v = P.length / 3, Z0 = y * G25_ZS, Z1 = (y + 8) * G25_ZS; P.push(run, 2.2, Z0, x, 2.2, Z0, x, 2.2, Z1, run, 2.2, Z1); I.push(v, v + 2, v + 1, v, v + 3, v + 2); run = -1; } } }
+  for (let y = y0; y < y1; y += 8) { let run = -1; for (let x = x0; x <= x1 + 8; x += 8) { const w = x <= x1 && (mAt(x + 4, y + 4) & 1) && !(mAt(x + 4, y + 4) & 32); if (w && run < 0) run = x; if (!w && run >= 0) { const v = P.length / 3, Z0 = y * G25_ZS, Z1 = (y + 8) * G25_ZS; P.push(run, -0.9, Z0, x, -0.9, Z0, x, -0.9, Z1, run, -0.9, Z1); I.push(v, v + 2, v + 1, v, v + 3, v + 2); run = -1; } } }
   const geo = G25.wm.geometry; geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setIndex(I); geo.computeBoundingSphere(); }
 function g25Grass(p) { const key = Math.round(p.x / 48) + ',' + Math.round(p.y / 48); if (G25.tuKey === key) return; G25.tuKey = key; const T = TILE, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S3 = new THREE.Vector3(), V3 = new THREE.Vector3(); let n = 0;
   const tx0 = Math.floor((p.x - 380) / T), tx1 = Math.floor((p.x + 380) / T), ty0 = Math.floor((p.y - 360) / T), ty1 = Math.floor((p.y + 170) / T);
   for (let ty = ty0; ty <= ty1 && n < 1400; ty++) for (let tx = tx0; tx <= tx1 && n < 1400; tx++) { const h = g25H(tx * 1.7, ty * 2.3); if (h > 0.34) continue; const x = tx * T + 3 + g25H(ty, tx) * 10, y = ty * T + 3 + g25H(tx + 9, ty) * 10, m = mAt(x, y); if (m) continue; if (typeof sAt === 'function' && sAt(tx, ty)) continue;
-    const rg = regionOf(x, y); if (rg === 'snow' || rg === 'beach' || rg === 'oreum') continue; const sc = 0.7 + g25H(tx + 3, ty + 5) * 0.7; E.set(0, g25H(tx, ty + 7) * 3, 0); Q.setFromEuler(E); M4.compose(V3.set(x, 0, y * G25_ZS), Q, S3.set(sc * 0.75, sc * 0.7, sc * 0.75)); G25.tuf.setMatrixAt(n++, M4); }
+    const rg = regionOf(x, y); if (rg === 'snow' || rg === 'beach' || rg === 'oreum') continue; const sc = 0.7 + g25H(tx + 3, ty + 5) * 0.7; E.set(0, g25H(tx, ty + 7) * 3, 0); Q.setFromEuler(E); M4.compose(V3.set(x, 0, y * G25_ZS), Q, S3.set(sc * 0.95, sc * 0.9, sc * 0.95)); G25.tuf.setMatrixAt(n++, M4); }
   G25.tuf.count = n; G25.tuf.instanceMatrix.needsUpdate = true; }
+// 지형: 땅 조각을 격자로 만들어 물가는 움푹 파이게
+function g25Terr(img) { let m = G25.terr.get(img); const [x0, y0] = img._bg;
+  if (!m) { const N = 16, st = BGCH / N, P = [], U = [], C = [], I = [], wat = (x, y) => { const q = mAt(x, y); return (q & 1) && !(q & 32) ? ((q & 64) ? 1.6 : 1) : 0; };
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x0 + i * st, y = y0 + j * st; let w = 0; for (const [a, b] of [[-5, -5], [5, -5], [-5, 5], [5, 5], [0, 0]]) w += wat(x + a, y + b); w /= 5; const d = w * w * (3 - 2 * Math.min(1, w));
+      P.push(x, -4.8 * d, y * G25_ZS); U.push(i / N, j / N); const sh = 1 - 0.32 * Math.min(1, d); C.push(sh, sh, sh * 1.04); }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.computeVertexNormals();
+    const t = new THREE.CanvasTexture(img); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.flipY = false;
+    m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({map: t, vertexColors: true})); m.receiveShadow = true; m.frustumCulled = false; G25.scene.add(m); G25.terr.set(img, m); }
+  m.visible = true; m._f = G25.fr; }
 function g25Smoke(dt) { const S2 = G25.smoke, ph = W.clock % 1, rate = (ph < 0.32 || ph > 0.55) ? 0.45 : 1.4;
   G25.st = (G25.st || 0) + dt; if (G25.st > rate) { G25.st = 0; for (const c of G25.chim.slice(0, 8)) { const q = S2.find(o => o.life <= 0); if (!q) break; q.life = q.max = 3.2 + Math.random(); q.x = c[0]; q.y = c[1]; q.z = c[2]; q.vx = 2 + Math.random() * 2; q.sp.visible = true; } }
   for (const q of S2) { if (q.life <= 0) continue; q.life -= dt; const a = 1 - q.life / q.max; if (q.life <= 0) { q.sp.visible = false; continue; } q.x += q.vx * dt; q.y += 7 * dt; q.z -= 2 * dt; q.sp.position.set(q.x, q.y, q.z); const sc = 5 + a * 12; q.sp.scale.set(sc, sc, 1); q.sp.material.opacity = Math.min(1, a * 5) * (1 - a) * 0.55; } }
 function g25End(z) {
   delete ctx.drawImage; delete ctx.fillRect; delete ctx.fillText; delete ctx.strokeText; delete ctx.fill; delete ctx.stroke; CAP.on = false;
   for (const g of G25.groups.values()) { g.geo.setDrawRange(0, g.n * 6); if (g.n) { g.geo.attributes.position.needsUpdate = true; g.geo.attributes.uv.needsUpdate = true; g.geo.attributes.color.needsUpdate = true; if (g.v) g.geo.attributes.normal.needsUpdate = true; } g.mesh.visible = g.n > 0; }
-  const {R3, camera, scene, sun, hemi, amb, PL, rt, pMat} = G25, w = cv.width, h = cv.height;
+  const now0 = performance.now(); G25.ema = G25.ema === undefined ? 16 : G25.ema * 0.95 + Math.min(100, now0 - (G25.lt0 || now0)) * 0.05; G25.lt0 = now0; G25.rs = G25.rs || 1;
+  if (now0 - (G25.rsT || 0) > 2500) { G25.rsT = now0; if (G25.ema > 24 && G25.rs > 0.55) G25.rs = Math.round((G25.rs - 0.1) * 10) / 10; else if (G25.ema < 15 && G25.rs < 1) G25.rs = Math.round((G25.rs + 0.1) * 10) / 10; }
+  const {R3, camera, scene, sun, hemi, amb, PL, rt, pMat} = G25, w = Math.round(cv.width * G25.rs), h = Math.round(cv.height * G25.rs);
   if (G25.w !== w || G25.h !== h) { G25.w = w; G25.h = h; R3.setSize(w, h, false); rt.setSize(w, h); rt.depthTexture.image.width = w; rt.depthTexture.image.height = h; pMat.uniforms.res.value.set(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const p = W.player, tx = p.x, tz = (p.y - 8) * G25_ZS, visW = VW / z * 1.22, dist = visW / (2 * camera.aspect * Math.tan(camera.fov * Math.PI / 360));
   camera.position.set(tx, dist * Math.sin(G25_P), tz + dist * Math.cos(G25_P)); camera.lookAt(tx, 0, tz);
@@ -5470,11 +5499,12 @@ function g25End(z) {
   sun.position.set(tx - 300 + Math.sin(az) * 240, 480, tz + 150); sun.target.position.set(tx, 0, tz); const nt = Math.min(1, na / 0.6); sun.intensity = 0.1 + 0.5 * day; sun.color.setRGB(1 - nt * 0.45, 0.92 - dk * 0.6 - nt * 0.3, 0.78 - dk * 0.9 + nt * 0.2);
   hemi.intensity = 0.05 + 0.39 * day; amb.intensity = 0.06 + 0.18 * day; amb.color.setRGB(0.45 + 0.55 * day, 0.55 + 0.45 * day, 1);
   const sky = new THREE.Color().setRGB(0.66 * day + 0.05, 0.78 * day + 0.07, 0.88 * day + 0.16); scene.background.copy(sky); scene.fog.color.copy(sky); scene.fog.near = dist * 0.8; scene.fog.far = dist * 2.0; scene.fog.color.lerp(new THREE.Color(1, 0.75, 0.55), dk * 0.6);
-  const LS = []; if (na > 0.05) { LS.push([CORE.x + 28, CORE.y, 1.4]); for (const n of NPC_SITES) LS.push([n.x + 20, n.y, 0.7]); for (const b of (W.bld || [])) if (/choga|giwa|heungbu|hall|palace|jonggak/.test(b.type)) LS.push([b.x, b.y + 4, 0.9]); for (const q of W.st.values()) if (q.type === 'lantern' || q.type === 'bfire' || q.type === 'chorong' || q.type === 'torch') LS.push([q.x, q.y - 8, q.type === 'bfire' ? 1.5 : 1]); LS.sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y)); }
+  const LS = []; if (na > 0.05) { LS.push([CORE.x + 28, CORE.y, 1.4]); for (const n of NPC_SITES) LS.push([n.x + 20, n.y, 0.7]); for (const b of (W.bld || [])) if (/choga|giwa|heungbu|hall|palace|jonggak/.test(b.type)) LS.push([b.x, b.y + 4, 0.9]); for (const q of W.st.values()) if (q.type === 'lantern' || q.type === 'bfire' || q.type === 'chorong' || q.type === 'torch') LS.push([q.x, q.y - 8, q.type === 'bfire' ? 1.5 : 1]); for (const f of G25.fireL || []) LS.push([f[0], f[1] / G25_ZS, 1.2]); LS.sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y)); }
   PL.forEach((l, i) => { const s = LS[i]; if (!s) { l.intensity = 0; return; } l.position.set(s[0], 18, s[1] * G25_ZS); l.intensity = Math.min(1, na / 0.6) * 2.6 * s[2] * (0.92 + Math.sin(W.t * 9 + i) * 0.08); });
   const now = performance.now() / 1000, dt = Math.min(0.1, now - (G25.lt || now)); G25.lt = now; G25.rU.time.value = now % 1000;
   const rf = OPT.g25r !== 0; G25.wm.visible = rf; if (rf) g25Water(p); for (const g of G25.groups.values()) { if (rf) g25Refl(g); if (g.refl) g.refl.visible = rf && g.mesh.visible; }
-  g25Smoke(dt); g25Grass(p); G25.tuU.time.value = now % 1000;
+  for (const [k, m] of G25.terr) { if (m._f !== G25.fr) { m.visible = false; if (G25.fr - m._f > 600) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); G25.scene.remove(m); G25.terr.delete(k); } } }
+  g25Smoke(dt); g25Grass(p); G25.tuU.time.value = now % 1000; G25.tuf.material.color.setRGB(0.25 + 0.75 * day, 0.27 + 0.73 * day, 0.35 + 0.6 * day);
   if (rf) { const hw = w >> 1, hh = h >> 1; if (G25.rtR.width !== hw || G25.rtR.height !== hh) G25.rtR.setSize(hw, hh); const U = G25.wm.material.uniforms; U.res.value.set(w, h); U.time.value = now % 1000; U.dim.value = 0.35 + 0.65 * day; R3.setRenderTarget(G25.rtR); R3.render(G25.rScene, camera); }
   R3.setRenderTarget(rt); R3.render(scene, camera); R3.setRenderTarget(null);
   pMat.uniforms.cn.value = camera.near; pMat.uniforms.cf.value = camera.far; pMat.uniforms.foc.value = dist; pMat.uniforms.rng.value = dist * 0.45; pMat.uniforms.night.value = na; pMat.uniforms.warm.value = dk * 2; pMat.uniforms.blur.value = OPT.g25b === 0 ? 0 : 1; R3.render(G25.pScene, G25.pCam);
@@ -5543,7 +5573,7 @@ function render() {
   for (const cp of W.camps) if (cp.id && inView(cp)) ds.push([cp.y + 4, () => drawCamp(cp)]);
   for (const b of (W.bld || [])) if (b.x > cam.x - 100 && b.x < cam.x + vw + 100 && b.y > cam.y - 10 && b.y < cam.y + vh + 120) ds.push([FLAT_BLD[b.type] ? -1e9 + b.y : b.y, () => drawBld(b)]);
   for (const pl of W.plots) if (pl.st) ds.push([pl.y + 5, () => drawCrop(pl)]);
-  for (const q of W.st.values()) if (q.type !== 'plot' && !isPathT(q.type) && inView(q)) ds.push([FLAT_ST[q.type] ? -1e9 : q.y + 7, () => { const im = SPR[q.type], pl = W.player, [fw, fh] = footOf(q.type), bh = !FLAT_ST[q.type] && im && im.height > 18 && pl.y < q.y + 5 && pl.y > q.y + 8 - im.height + 4 && Math.abs(pl.x - q.x) < Math.max(im.width / 2 - 2, fw * 8); if (bh && !G25.on) ctx.globalAlpha = 0.55; if (q.flip) { ctx.save(); ctx.translate(Math.round(q.x) * 2, 0); ctx.scale(-1, 1); } if (CAP.on) { CAP.stv = 1; CAP.stt = q.type; } drawStruct(q); CAP.stv = 0; CAP.stx = 0; if (q.flip) ctx.restore(); ctx.globalAlpha = 1; if ((PROC[q.type] && (q.pq || 0) > 0) || (q.type === 'furnace' && q.q && q.q.length)) { if (R() < 0.08) W.parts.push({x: q.x + (R() - 0.5) * 8, y: q.y - 14, vx: (R() - 0.5) * 6, vy: -14, g: 0, t: 1, c: q.type === 'anvil' || q.type === 'kiln' || q.type === 'furnace' ? (R() < 0.4 ? '#ffb040' : 'rgba(200,200,205,.7)') : 'rgba(225,225,230,.7)', s: q.type === 'anvil' ? 1 : 2}); if (isNight() && (q.type === 'kiln' || q.type === 'furnace' || q.type === 'anvil')) { ctx.fillStyle = 'rgba(255,150,60,.16)'; ctx.fillRect(Math.round(q.x) - 10, Math.round(q.y) - 6, 20, 14); } } if (q.hp !== undefined && q.hp < (SHP[q.type] || 60)) { const x0 = Math.round(q.x) - 6, y0 = Math.round(q.y) - 16, r = Math.max(0, q.hp / (SHP[q.type] || 60)); ctx.fillStyle = '#303040'; ctx.fillRect(x0 - 1, y0 - 1, 14, 4); ctx.fillStyle = r > 0.4 ? '#f8c838' : '#f05040'; ctx.fillRect(x0, y0, Math.max(1, Math.round(12 * r)), 2); } }]);
+  for (const q of W.st.values()) if (q.type !== 'plot' && !isPathT(q.type) && inView(q)) ds.push([FLAT_ST[q.type] ? -1e9 : q.y + 7, () => { const im = SPR[q.type], pl = W.player, [fw, fh] = footOf(q.type), bh = !FLAT_ST[q.type] && im && im.height > 18 && pl.y < q.y + 5 && pl.y > q.y + 8 - im.height + 4 && Math.abs(pl.x - q.x) < Math.max(im.width / 2 - 2, fw * 8); if (bh && !G25.on) ctx.globalAlpha = 0.55; if (q.flip) { ctx.save(); ctx.translate(Math.round(q.x) * 2, 0); ctx.scale(-1, 1); } if (CAP.on) { CAP.stv = 1; CAP.stt = q.type; CAP.stq = q; } drawStruct(q); CAP.stv = 0; CAP.stx = 0; if (q.flip) ctx.restore(); ctx.globalAlpha = 1; if ((PROC[q.type] && (q.pq || 0) > 0) || (q.type === 'furnace' && q.q && q.q.length)) { if (R() < 0.08) W.parts.push({x: q.x + (R() - 0.5) * 8, y: q.y - 14, vx: (R() - 0.5) * 6, vy: -14, g: 0, t: 1, c: q.type === 'anvil' || q.type === 'kiln' || q.type === 'furnace' ? (R() < 0.4 ? '#ffb040' : 'rgba(200,200,205,.7)') : 'rgba(225,225,230,.7)', s: q.type === 'anvil' ? 1 : 2}); if (isNight() && (q.type === 'kiln' || q.type === 'furnace' || q.type === 'anvil')) { ctx.fillStyle = 'rgba(255,150,60,.16)'; ctx.fillRect(Math.round(q.x) - 10, Math.round(q.y) - 6, 20, 14); } } if (q.hp !== undefined && q.hp < (SHP[q.type] || 60)) { const x0 = Math.round(q.x) - 6, y0 = Math.round(q.y) - 16, r = Math.max(0, q.hp / (SHP[q.type] || 60)); ctx.fillStyle = '#303040'; ctx.fillRect(x0 - 1, y0 - 1, 14, 4); ctx.fillStyle = r > 0.4 ? '#f8c838' : '#f05040'; ctx.fillRect(x0, y0, Math.max(1, Math.round(12 * r)), 2); } }]);
   ds.push([CORE.y, drawCore], [BENCH.y, drawBench], [p.y, drawPlayerM]); for (const q of stations()) if ((cQ(q).length || cOut(q).length) && inView(q)) ds.push([1e9, () => drawCBar(q)]);
   for (const n of NPC_SITES) if (n.x > cam.x - 30 && n.x < cam.x + vw + 30 && n.y > cam.y - 10 && n.y < cam.y + vh + 40) ds.push([n.y, () => drawNpc(n)]);
   if (marketOn() && MERCH.on && !W.inside) ds.push([MERCH.y, drawMerch]);
@@ -5931,7 +5961,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + tg('g25', '2.5D 그래픽 (시험판)') + (OPT.g25 ? tg('g25b', '위아래 흐림 (2.5D)') + tg('g25r', '물 반사 (2.5D)') + tg('g25n', '도트 입체 음영 (2.5D)') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.06-1902';
+const APP_VER = '2026.12.06-1909';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
