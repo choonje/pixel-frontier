@@ -5025,14 +5025,14 @@ function drawPlayerM0() {
   if (p.hurt > 0 && (W.t * 20 | 0) % 2) return;
   if (!fr) {
     const pi = heroSet().player.side[0][p.face < 0 ? 1 : 0], f = p.face < 0 ? -1 : 1, seat = Math.round(p.y + 2 - run - img.height * 0.55 + (sw ? 4 : 0)), px = Math.round(p.x - pi.width / 2);
-    ctx.drawImage(pi, 0, 0, pi.width, HERO.top, px, seat - HERO.top, pi.width, HERO.top);
+    if (CAP.on) CAP.ls += 300; ctx.drawImage(pi, 0, 0, pi.width, HERO.top, px, seat - HERO.top, pi.width, HERO.top);
     const lx = Math.round(p.x) + (f > 0 ? 0 : -3);
     F(lx - 1, seat - 1, 5, 7, '#1c1420'); F(lx, seat - 1, 3, 4, '#d8ccb0'); F(lx + (f > 0 ? 2 : 0), seat - 1, 1, 4, '#a8987a'); F(lx, seat + 3, 3, 2, '#5a3a22'); F(lx + (f > 0 ? 3 : -1), seat + 3, 1, 2, '#1c1420'); F(lx + (f > 0 ? 3 : -2), seat + 4, 2, 1, '#1c1420');
     return;
   }
   const pi = heroSet().player[dir][0][0], seat = Math.round(p.y + 2 - run - img.height * (dir === 'down' ? 0.6 : 0.42) + (sw ? 4 : 0)), px = Math.round(p.x - pi.width / 2);
   for (const sx of [-7, 4]) { const lx = Math.round(p.x) + sx; F(lx - 1, seat - 3, 5, 8, '#1c1420'); F(lx, seat - 3, 3, 4, sx < 0 ? '#d8ccb0' : '#a8987a'); F(lx, seat + 1, 3, 3, '#5a3a22'); F(lx, seat + 1, 3, 1, '#7a5232'); }
-  ctx.drawImage(pi, 0, 0, pi.width, HERO.top, px, seat - HERO.top, pi.width, HERO.top);
+  if (CAP.on) CAP.ls += 300; ctx.drawImage(pi, 0, 0, pi.width, HERO.top, px, seat - HERO.top, pi.width, HERO.top);
 }
 // ===== 2.5D 렌더러 (시험판) — 기존 2D 그리기 호출을 가로채 3D 장면으로 옮김 =====
 const G25 = {on: false, ready: false, fail: false};
@@ -5273,7 +5273,7 @@ function g25PT(img, sx, sy, sw, sh) { let M = G25_PF.get(img); if (!M) { M = new
   M.set(key, T); return T; }
 const G25_VV = [0, Math.sin(G25_P), Math.cos(G25_P)];
 function g25Slab(img, t, L, u0, v0, u1, v1) {
-  const A = CAP.A, z = A * G25_ZS + CAP.ls++ * 0.02, dx = L[1][0] - L[0][0], w = Math.abs(dx), hh = L[3][1] - L[0][1], IW = img.width, IH = img.height, sx = Math.round(u0 * IW), sy = Math.round(v0 * IH), sw = Math.round((u1 - u0) * IW), sh = Math.round((v1 - v0) * IH), T = g25PT(img, sx, sy, sw, sh);
+  const A = CAP.A, z = A * G25_ZS + CAP.ls++ * 0.02, dx = L[1][0] - L[0][0], w = Math.abs(dx), hh = L[3][1] - L[0][1], IW = img.width, IH = img.height, sx = Math.round(u0 * IW), sy = Math.round(v0 * IH), sw = Math.round((u1 - u0) * IW), sh = Math.round((v1 - v0) * IH), T = img._hd ? null : g25PT(img, sx, sy, sw, sh);
   const key = 'x' + t._uid; let g = G25.groups.get(key);
   if (!g) { g = g25Group(key, () => g25Mat(img, t, {vertexColors: true})); g.mesh.castShadow = true; g.mesh.receiveShadow = true; g.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5}); }
   if (!T) { const Y = L.map(([x, y]) => Math.max(0.15, (A - y) * G25_YS)); g25QV(g, L.map(([x], j) => [x, Y[j], z]), [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], [0, 0, z - 9], [0, 0.3, 0.95]); return; }
@@ -6333,7 +6333,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + tg('g25', '2.5D 그래픽 (시험판)') + (OPT.g25 ? tg('g25b', '위아래 흐림 (2.5D)') + tg('g25r', '물 반사 (2.5D)') + tg('g25n', '도트 입체 음영 (2.5D)') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.07-0754';
+const APP_VER = '2026.12.07-1725';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
