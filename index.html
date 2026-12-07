@@ -2366,7 +2366,7 @@ const endJoy = e => {
 };
 frame.addEventListener('pointerup', e => { endJoy(e); joy.pet = null; });
 frame.addEventListener('pointercancel', endJoy);
-const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('pf_opt') || '{}'); } catch (e) {} return Object.assign({s: 1, m: 1, shake: 1, vib: 1, g25: 0, g25b: 1, g25r: 1, g25n: 1}, o); })(); const saveOpt = () => { try { localStorage.setItem('pf_opt', JSON.stringify(OPT)); } catch (e) {} };
+const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('pf_opt') || '{}'); } catch (e) {} return Object.assign({s: 1, m: 1, shake: 1, vib: 1, g25: 1, g25b: 1, g25r: 1, g25n: 1}, o, {g25: 1}); })(); const saveOpt = () => { try { localStorage.setItem('pf_opt', JSON.stringify(OPT)); } catch (e) {} };
 const SFX = (() => {
   let ac = null, on = true, nb = null; try { on = localStorage.getItem('pf_sfx') !== '0'; } catch (e) {}
   const A = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); } if (ac.state === 'suspended') ac.resume(); return ac; };
@@ -6332,8 +6332,8 @@ stop('#mqT', () => { const S = STORY[mqI()]; if (!S) { storyShow('개척지의 �
 $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('#storyUI').classList.remove('on'); });
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
-  $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + tg('g25', '2.5D 그래픽 (시험판)') + (OPT.g25 ? tg('g25b', '위아래 흐림 (2.5D)') + tg('g25r', '물 반사 (2.5D)') + tg('g25n', '도트 입체 음영 (2.5D)') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.07-1725';
+  $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + (OPT.g25 ? tg('g25b', '위아래 흐림') + tg('g25r', '물 반사') + tg('g25n', '도트 입체 음영') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
+const APP_VER = '2026.12.07-1728';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
