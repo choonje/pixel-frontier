@@ -5195,7 +5195,7 @@ function g25HouseCard(kind, L) { const I = HOUSE_HDI[kind]; if (!I) return false
   const gk = 'bHC' + kind; let g = G25.groups.get(gk); if (!g) { g = g25Group(gk, () => new THREE.MeshLambertMaterial({map: t, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true})); g.mesh.castShadow = true; g.mesh.receiveShadow = true; g.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5}); }
   const A = CAP.A, cx = (L[0][0] + L[1][0]) / 2, w = Math.abs(L[1][0] - L[0][0]) * 1.12, h = w * I.height / I.width, z = A * G25_ZS + 1, yb = Math.max(0, (A - L[3][1]) * G25_YS);
   g25Quad(g, [[cx - w / 2, yb + h, z - h * 0.35], [cx + w / 2, yb + h, z - h * 0.35], [cx + w / 2, yb, z], [cx - w / 2, yb, z]], 0, 0, 1, 1, 1, 1, 1, 1);
-  g25AO(cx, z - 8, w / 2 + 4, 14, 0.5); G25.chim.push([cx - w * 0.25, yb + h * 0.85, z - h * 0.3]); if (nightAlpha() > 0.1) g25Glow(cx, z + 8, w * 0.35, Math.min(1, nightAlpha() / 0.6) * 0.8); return true; }
+  g25AO(cx, z - 8, w / 2 + 4, 14, 0.5); if (nightAlpha() > 0.1) g25Glow(cx, z + 8, w * 0.35, Math.min(1, nightAlpha() / 0.6) * 0.8); return true; }
 function capDI(img, a1, a2, a3, a4, a5, a6, a7, a8) {
   if (CAP.ov) { CAP.ov.ops.push(['d', [...arguments], this.getTransform(), this.globalAlpha]); return; }
   if (!img || !img.width) return; let sx = 0, sy = 0, sw = img.width, sh = img.height, dx, dy, dw, dh;
@@ -5352,7 +5352,7 @@ function g25Vol(img, t, L, F) {
     for (const ex of [a - 2, b + 2]) g25CBox(K, PX, ex - 1.2, ex + 1.2, zr - 1.4, zr + 1.4, yR, yR + 4.5, dk); }
   else { const K = g25K(), tc = g25Lum(g25Pal(img, vt, vf), 3); g25CBox(K, PX, a - 1, b + 1, zr - 2.2, zr + 2.2, yR - 1.4, yR + 1.2, (tc[0] || [0.5, 0.4, 0.2])); }
   g25AO((rl + rr) / 2, (z0 + zb) / 2, (rr - rl) / 2 + 5, D / 2 + 6, 0.55);
-  if (/choga|giwa|dwell|cabin|tent|heungbu/.test(CAP.vt || '')) { G25.chim.push([rl + (rr - rl) * 0.28, yR + 2, zr]); if (nightAlpha() > 0.1) g25Glow(X(w * 0.68), z0 + 7, 16, Math.min(1, nightAlpha() / 0.6) * 0.75); }
+  if (/choga|giwa|dwell|cabin|tent|heungbu/.test(CAP.vt || '')) { if (nightAlpha() > 0.1) g25Glow(X(w * 0.68), z0 + 7, 16, Math.min(1, nightAlpha() / 0.6) * 0.75); }
   // 처마 밑면(그림자용)
   g25QV(g, [[rl, Hw - 0.3, zf], [rr, Hw - 0.3, zf], [rr, Hw - 0.3, zk], [rl, Hw - 0.3, zk]], [[u(F.rl), vf], [u(F.rr), vf], [u(F.rr), vf], [u(F.rl), vf]], [C[0], Hw + 50, C[2]]);
 }
@@ -5391,10 +5391,17 @@ function g25KB(T, x0, x1, y0, y1, z0, z1, us, noTop) { const g = g25TG(T), C = [
   q([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], sx, sy); q([[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]], sx, sy);
   q([[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]], sz, sy); q([[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]], sz, sy);
   if (!noTop) q([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], sx, sz); return g; }
-function g25Kit(kind, o) { const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, open = /jeongja|jonggak|mangru|gunmak/.test(kind), cho = /choga|tent|cabin|dwell|coop|dakjang/.test(kind), royal = /palace|hall|temple|cheonwang|sansingak|sindang|gwanyeok|jonggak|jeongja/.test(kind);
+function g25Chimney(K, x, z, h, stone) { const PT = g25PTx(); g25KB(PT.stone, x - 3, x + 3, 0, h, z - 3, z + 3, 10); for (let y = 3; y < h - 1; y += 3.2) g25CBox(K, PX, x - 3.05, x + 3.05, z - 3.05, z + 3.05, y, y + 0.4, [0.86, 0.84, 0.78]); g25CBox(K, PX, x - 3.8, x + 3.8, z - 3.8, z + 3.8, h, h + 1.3, [0.21, 0.23, 0.28]); g25CBox(K, PX, x - 2, x + 2, z - 2, z + 2, h + 1.3, h + 3, [0.24, 0.24, 0.27]); if (G25.chim.length < 10) G25.chim.push([x, h + 3.5, z]); }
+function g25Kit(kind, o) { if (!o.part && !o.roofOnly && /^(giwa|heungbu)/.test(kind) && o.wr - o.wl >= 34 && o.z0 - o.zb >= 12) { const PT = g25PTx(), K = g25K(), {wl, wr, z0, zb, Hw} = o, W2 = wr - wl, D = z0 - zb, zm = zb + D * 0.52, ww = Math.max(11, W2 * 0.27), yb = Math.min(6, Hw * 0.18);
+    g25KB(PT.mossy || PT.stone, wl - 4, wr + 4, 0, yb, zb - 4, z0 + 5, 16);
+    g25Kit(kind, Object.assign({}, o, {part: 1, noBase: 1, z0: zm, D: zm - zb}));
+    for (const sd of [-1, 1]) { const x0 = sd < 0 ? wl : wr - ww, x1 = x0 + ww; g25Kit(kind, Object.assign({}, o, {part: 1, noBase: 1, noDeco: 1, wl: x0, wr: x1, rl: x0 - 3, rr: x1 + 3, zb: zm - 3, z0, Hw: Hw * 0.86, Rh: o.Rh * 0.5, rk: 0.55, D: z0 - zm + 3, eo: 5})); }
+    for (let i = 0; i < 3; i++) g25Log(K, wl + ww + 3 + i * 0.6, wl + ww + 11 + i * 0.6, 1.8 + 0, zm + 4 + i * 3.6, 1.7, [0.52, 0.34, 0.18], 6);
+    g25Chimney(K, wl - 3.6, z0 - 2, Hw * 0.86 + 13, true); if (nightAlpha() > 0.1) g25Glow((wl + wr) / 2, z0 + 6, 18, Math.min(1, nightAlpha() / 0.6) * 0.75); return; }
+  const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, open = /jeongja|jonggak|mangru|gunmak/.test(kind), cho = /choga|tent|cabin|dwell|coop|dakjang/.test(kind), royal = /palace|hall|temple|cheonwang|sansingak|sindang|gwanyeok|jonggak|jeongja/.test(kind);
   const yb = Math.min(6, Hw * 0.18), W2 = wr - wl, D = z0 - zb;
   if (!o.roofOnly) {
-  g25KB(PT.mossy || PT.stone, wl - 4, wr + 4, 0, yb, zb - 4, z0 + 5, 16);
+  if (!o.noBase) g25KB(PT.mossy || PT.stone, wl - 4, wr + 4, 0, yb, zb - 4, z0 + 5, 16);
   if (!open) { g25KB(PT.pla, wl + 1, wr - 1, yb, Hw, zb + 1, z0 - 1, 16, true); }
   const nP = Math.max(3, Math.round(W2 / 18) + 1), postT = royal ? PT.red : PT.wood;
   for (let i = 0; i < nP; i++) { const x = wl + 1.2 + i * (W2 - 2.4) / (nP - 1); for (const z of [z0 - 0.4, zb + 0.4]) g25KB(postT, x - 1.4, x + 1.4, yb, Hw, z - 1.4, z + 1.4, 8); }
@@ -5403,7 +5410,7 @@ function g25Kit(kind, o) { const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, op
   }
   g25KB(royal ? PT.dan : PT.wood, wl - 1, wr + 1, Hw - 2.6, Hw, z0 - 1.6, z0 + 0.6, royal ? 8 : 16); g25KB(royal ? PT.dan : PT.wood, wl - 1, wr + 1, Hw - 2.6, Hw, zb - 0.6, zb + 1.6, royal ? 8 : 16);
   // 지붕
-  const eo = o.eo || (cho ? 5 : 8), rl = Math.min(o.rl, wl - eo), rr = Math.max(o.rr, wr + eo), zf = z0 + eo, zk = zb - eo, zr = (zf + zk) / 2, run = (zf - zk) / 2, Rh = Math.max(o.Rh, run * (cho ? 0.75 : 0.62)), yR = Hw + Rh, inn = Math.min((rr - rl) * 0.34, run * 0.92), a = rl + inn, b = rr - inn, up = cho ? 0 : royal ? 7 : 5;
+  const eo = o.eo || (cho ? 5 : 8), rl = Math.min(o.rl, wl - eo), rr = Math.max(o.rr, wr + eo), zf = z0 + eo, zk = zb - eo, zr = (zf + zk) / 2, run = (zf - zk) / 2, Rh = Math.max(o.Rh, run * (cho ? 0.75 : 0.62) * (o.rk || 1)), yR = Hw + Rh, inn = Math.min((rr - rl) * 0.34, run * 0.92), a = rl + inn, b = rr - inn, up = cho ? 0 : royal ? 7 : 5;
   if (!cho) { const nr = Math.round((rr - rl) / 4); for (let i = 0; i <= nr; i++) { const x = rl + 2 + i * (rr - rl - 4) / nr; g25KB(PT.wood, x - 0.6, x + 0.6, Hw - 0.2, Hw + 0.9, z0 - 1, zf - 1, 8); } }
   const fy = s => Hw + Rh * (cho ? 1 - Math.pow(1 - s, 1.9) : Math.pow(s, 1.65)), NS = cho ? 5 : 6, M = 8, RT = g25TG(cho ? PT.thatch : PT.tile), RC = [(rl + rr) / 2, Hw - 8, zr];
   const ring = s => { const xL = rl + (a - rl) * s, xR = rr + (b - rr) * s, zF = zf + (zr - zf) * s, zK = zk + (zr - zk) * s, y = fy(s) - (cho ? (1 - s) * (1 - s) * 2.5 : 0), S = [[[xL, zF], [xR, zF]], [[xR, zF], [xR, zK]], [[xR, zK], [xL, zK]], [[xL, zK], [xL, zF]]];
@@ -5419,12 +5426,12 @@ function g25Kit(kind, o) { const PT = g25PTx(), {wl, wr, z0, zb, Hw, ov} = o, op
   if (!cho) { g25CBox(K, PX, a - 3, b + 3, zr - 2.2, zr + 2.2, yR - 1, yR + 2.6, [0.21, 0.23, 0.28]); g25CBox(K, PX, a - 3.1, b + 3.1, zr - 2.25, zr + 2.25, yR + 0.9, yR + 1.5, [0.9, 0.88, 0.82]);
     for (const [ex, sg] of [[a - 3, -1], [b + 3, 1]]) { g25CBox(K, PX, ex - 1.4, ex + 1.4, zr - 1.6, zr + 1.6, yR, yR + 5.5, [0.21, 0.23, 0.28]); g25CBox(K, PX, ex + sg * 1 - 1, ex + sg * 1 + 1, zr - 1.2, zr + 1.2, yR + 4.5, yR + 6.5, [0.21, 0.23, 0.28]); } }
   else { g25KB(PT.thatch, a - 2, b + 2, yR - 1.6, yR + 1.8, zr - 3, zr + 3, 12); }
-  if (!o.roofOnly && /choga|giwa|tent|heungbu/.test(kind)) { const sd = g25H(wl, z0) < 0.5 ? -1 : 1, hx = sd < 0 ? wl + 4 : wr - 4;
+  if (!o.roofOnly && !o.noDeco && /choga|giwa|tent|heungbu/.test(kind)) { const sd = g25H(wl, z0) < 0.5 ? -1 : 1, hx = sd < 0 ? wl + 4 : wr - 4;
     for (let i = 0; i < 5; i++) g25Blob(K, hx + (g25H(i, wl) - 0.5) * 1.5, Hw - 3 - i * 2, z0 + 1.2, 1.1, 1.3, 1, 2, 4, () => i % 2 ? [0.78, 0.12, 0.1] : [0.9, 0.18, 0.12], i, 0); g25CBox(K, PX, hx - 0.2, hx + 0.2, z0 + 1, z0 + 1.4, Hw - 3, Hw, [0.5, 0.4, 0.2]);
     const fx = sd < 0 ? wr + 6 : wl - 14; for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 3 - r2; i++) g25Log(K, fx + i * 0.6, fx + 8 + i * 0.6, 2 + r2 * 3.4, z0 - 4 - i * 3.6 - r2 * 1.8, 1.8, [0.52, 0.34, 0.18], 6);
     for (let i = 0; i < 6; i++) { const mx = wl + g25H(i, 3) * (wr - wl), mh = 1 + g25H(3, i) * 3; g25CBox(K, PX, mx - 1.5, mx + 1.5, z0 + 4, z0 + 5.5, 0.1, mh, [0.32, 0.48, 0.22]); } }
   g25AO((rl + rr) / 2, (z0 + zb) / 2, (rr - rl) / 2 + 6, D / 2 + 8, 0.55);
-  if (!o.roofOnly && /choga|giwa|dwell|cabin|tent|heungbu/.test(kind)) { G25.chim.push([rl + (rr - rl) * 0.28, yR + 2, zr]); if (nightAlpha() > 0.1) g25Glow((wl + wr) / 2, z0 + 8, 18, Math.min(1, nightAlpha() / 0.6) * 0.75); }
+  if (!o.roofOnly && !o.part && /choga|giwa|dwell|cabin|tent|heungbu/.test(kind)) { if (/choga|dwell|cabin/.test(kind)) g25Chimney(K, wl - 3.6, z0 - 2, Hw * 0.75 + 6, false); if (nightAlpha() > 0.1) g25Glow((wl + wr) / 2, z0 + 8, 18, Math.min(1, nightAlpha() / 0.6) * 0.75); }
   const hj = G25.groups.get('v' + g25Tex(PT.hanji)._uid); if (hj) { const nt = Math.min(1, nightAlpha() / 0.6), m = hj.mesh.material; if (!m.emissiveMap) { m.emissiveMap = m.map; m.needsUpdate = true; } m.emissive.setRGB(1 * nt, 0.62 * nt, 0.28 * nt); }
 }
 
@@ -5498,7 +5505,7 @@ function g25Mill(b) { const K = g25K(), PT = g25PTx(), sd = b.side || 1, x = b.x
   const F = g25TG(PT.fall); g25QV(F, [[wx - 2.8, wy + 17.6, wz - 36], [wx + 2.8, wy + 17.6, wz - 36], [wx + 2.8, wy + 17.6, wz - 1], [wx - 2.8, wy + 17.6, wz - 1]], [[0, 0], [0.5, 0], [0.5, 3], [0, 3]], [wx, 0, wz - 20]);
   g25QV(F, [[wx - 2.6, wy + 17, wz - 0.5], [wx + 2.6, wy + 17, wz - 0.5], [wx + 2.6, 0.2, wz + 1], [wx - 2.6, 0.2, wz + 1]], [[0, 0], [0.5, 0], [0.5, 2], [0, 2]], [wx, wy, wz - 10]);
   for (let i = 0; i < 4; i++) g25Blob(K, wx + (g25H(i, 1) - 0.5) * 8, 0.8, wz + 6 + g25H(1, i) * 4, 2.2, 1.2, 2.2, 2, 5, () => [0.92, 0.96, 1], i, 0.3);
-  if (G25.chim.length < 12) G25.chim.push([hx - 6, 36, z - 13]); return true; }
+  return true; }
 // 절벽·폭포
 function g25Cliff(b, img) { const PT = g25PTx(), K = g25K(), w = img.width, x0 = b.x - w / 2, x1 = b.x + w / 2, z = Z(b.y + 2), H = 46, D = 30, wf = b.type === 'waterfall', endL = /endL/.test(b.type), endR = /endR/.test(b.type);
   const R = g25TG(PT.rock), C = [b.x, H / 2, z - D / 2], qf = (V, us) => g25QV(R, V, [[0, 0], [us, 0], [us, H / 24], [0, H / 24]], C), jag = (xx) => (g25H(xx * 0.3, b.y) - 0.5) * 4;
@@ -6333,7 +6340,7 @@ $('#closeStory').addEventListener('pointerdown', e => { e.stopPropagation(); $('
 $('#storyUI').addEventListener('pointerdown', e => e.stopPropagation());
 function renderOpt() { const V = [[0, '끔'], [0.4, '작게'], [0.7, '보통'], [1, '크게']], row = (k, n) => `<div class="optR"><b>${n}</b><div class="seg">${V.map(([v, l]) => `<button class="s g${Math.abs(OPT[k] - v) < 0.01 ? ' on' : ''}" data-ov="${k}:${v}">${l}</button>`).join('')}</div></div>`, tg = (k, n) => `<div class="optR"><b>${n}</b><div class="seg"><button class="s g${OPT[k] ? ' on' : ''}" data-ov="${k}:1">켜기</button><button class="s g${OPT[k] ? '' : ' on'}" data-ov="${k}:0">끄기</button></div></div>`;
   $('#optB').innerHTML = row('s', '효과음') + row('m', '배경음') + tg('shake', '화면 흔들림') + tg('vib', '진동') + (OPT.g25 ? tg('g25b', '위아래 흐림') + tg('g25r', '물 반사') + tg('g25n', '도트 입체 음영') : '') + `<div class="optR"><b>테스트</b><div class="seg"><button class="s" data-oact="test">테스트 도구 열기</button></div></div><div class="optR"><b>저장</b><div class="seg"><button class="s g" data-oact="exp">내보내기</button><button class="s g" data-oact="imp">불러오기</button></div></div><p class="note">내보낸 파일로 다른 기기에서 이어 할 수 있어요</p><input type="file" id="optFile" accept=".json,application/json" style="display:none">`; }
-const APP_VER = '2026.12.07-1728';
+const APP_VER = '2026.12.07-1756';
 { const vt = 'v' + APP_VER; const a = document.getElementById('verTag'), b = document.getElementById('verTxt'); if (a) a.textContent = vt; if (b) b.textContent = vt; try { const lv = localStorage.getItem('pf-ver'); if (lv && lv !== APP_VER && APP_VER !== 'dev') setTimeout(() => showToast('새 버전으로 업데이트됐어요<small>' + vt + '</small>', 3), 1500); localStorage.setItem('pf-ver', APP_VER); } catch (e) {} }
 
 const SRC_RAW = {wood: ['나무 베기 (도끼)'], stone: ['바위 캐기 (곡괭이)'], clay: ['점토 더미 캐기'], fiber: ['풀 베기', '나무 베기 (40% 확률)'], acorn: ['나무 베기 (25% 확률)'], berry: ['덤불에서 열매 따기'], mushroom: ['숲 바닥 버섯 줍기'], rice: ['들판 벼 이삭 따기', '벼 농사'], coin: ['물건 팔기', '보물·놀이·부탁 보상'], tmap: ['영물 사냥 (보스 100%, 빛나는 영물 30%, 일반 5%)'], egg: ['닭장', '둥지'], honey: ['벌통']};
